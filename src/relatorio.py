@@ -46,6 +46,16 @@ def gerar(pasta=Path('resultados')):
                          melhor_custo=('custo','min'), geracoes_medias=('geracoes','mean'),
                          tempo_medio=('segundos','mean')),
                          ['elitismo','custo_medio','melhor_custo','geracoes_medias','tempo_medio']), '']
+    fatorial = pasta/'caixeiro_fatorial_resumo.csv'
+    if fatorial.exists():
+        dados_fatoriais = pd.read_csv(fatorial)
+        rodadas = int(dados_fatoriais.rodadas.iloc[0])
+        secoes += ['### Efeito da rota inicial e do elitismo', '',
+                   f'{rodadas} rodadas por condição, com as mesmas sementes entre condições. O alvo é 1% acima do melhor custo das rodadas piloto independentes. A moda só é informada se uma geração de primeiro alcance se repetir.', '',
+                   tabela(dados_fatoriais,
+                         ['usar_semente','elitismo','rodadas','custo_medio','melhor_custo',
+                          'custo_final_populacao_medio','sucessos','mediana_geracoes',
+                          'moda_geracoes','tempo_medio']), '']
     limite = pasta/'caixeiro_limite_inferior.csv'
     if limite.exists():
         secoes += ['### Limite inferior independente', '',
@@ -63,8 +73,10 @@ def gerar(pasta=Path('resultados')):
         secoes += ['## Comparação em 50 dimensões', '',
                    tabela(df.groupby(['metodo','populacao'],as_index=False).agg(valor_medio=('valor','mean'),
                          melhor_valor=('valor','min'), avaliacoes_medias=('avaliacoes','mean'),
-                         tempo_medio=('segundos','mean')),
-                         ['metodo','populacao','valor_medio','melhor_valor','avaliacoes_medias','tempo_medio']), '']
+                         tempo_medio=('segundos','mean'),
+                         geracao_5pct_media=('geracao_5pct','mean')),
+                         ['metodo','populacao','valor_medio','melhor_valor','avaliacoes_medias',
+                          'tempo_medio','geracao_5pct_media']), '']
     (pasta/'resultados_preliminares.md').write_text('\n'.join(secoes), encoding='utf-8')
 
 

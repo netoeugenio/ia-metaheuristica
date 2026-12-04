@@ -43,6 +43,24 @@ def sensibilidade(dados, destino):
              ha='center', fontsize=9)
     salvar(fig, destino/'sensibilidade_lrs.png')
 
+    fig, eixos = plt.subplots(2, 3, figsize=(13, 7), sharey=True)
+    for ax, (codigo, nome) in zip(eixos.flat, nomes.items()):
+        grupo = df[(df.problema == codigo) & (df.metodo == 'hill')].sort_values('parametro')
+        for tolerancia, estilo in [('0.1', '-o'), ('0.01', '--s'), ('0.001', ':^')]:
+            ax.plot(grupo.parametro, 100*grupo[f'taxa_sucesso_{tolerancia}'],
+                    estilo, linewidth=2, markersize=4, label=f'erro ≤ {tolerancia}')
+        ax.axvline(.1, color='black', linestyle='--', alpha=.6)
+        ax.set(title=nome, xlabel='Abertura ε', xscale='log', ylim=(-3, 103))
+        ax.grid(axis='y')
+    eixos[0, 0].set_ylabel('Rodadas bem-sucedidas (%)')
+    eixos[1, 0].set_ylabel('Rodadas bem-sucedidas (%)')
+    eixos[0, 2].legend(loc='upper right', fontsize=8)
+    fig.suptitle('Hill Climbing: sensibilidade à abertura ε', fontweight='bold')
+    fig.subplots_adjust(bottom=.12, top=.88, hspace=.58, wspace=.23)
+    fig.text(.5, .025, 'Linha vertical: ε=0,1 da execução principal; 100 rodadas por ponto',
+             ha='center', fontsize=9)
+    salvar(fig, destino/'sensibilidade_hill.png')
+
 
 def continuos(dados, destino):
     df = pd.read_csv(dados/'continuos_rodadas.csv')
@@ -88,20 +106,48 @@ def caixeiro(dados, destino):
     salvar(fig, destino/'caixeiro_elitismo.png')
 
 
+def caixeiro_fatorial(dados, destino):
+    df = pd.read_csv(dados/'caixeiro_fatorial_rodadas.csv')
+    grupos = [(False, 0), (False, 2), (True, 0), (True, 2)]
+    valores = [df[(df.usar_semente == s) & (df.elitismo == e)].custo.to_numpy()
+               for s, e in grupos]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5), gridspec_kw={'width_ratios': [3, 2]})
+    labels = ['Aleatória\nNe=0', 'Aleatória\nNe=2', 'Com rota\nNe=0', 'Com rota\nNe=2']
+    cores = ('#9ab6c9', '#4e83aa', '#d5ad84', '#cc7844')
+    for ax, indices, titulo in ((axes[0], range(4), 'Quatro condições'),
+                                (axes[1], range(2, 4), 'Ampliação: com rota inicial')):
+        caixas = ax.boxplot([valores[i] for i in indices],
+                           tick_labels=[labels[i] for i in indices],
+                           patch_artist=True, showfliers=False)
+        for caixa, indice in zip(caixas['boxes'], indices):
+            caixa.set_facecolor(cores[indice])
+        ax.axhline(float(df.alvo.iloc[0]), color='#438c5e', linestyle='--',
+                   label='Alvo operacional de 1%')
+        ax.set(title=titulo, ylabel='Custo da melhor rota')
+        ax.grid(axis='y')
+    axes[1].legend(loc='upper right', fontsize=8)
+    fig.suptitle(f'Drone: efeito da rota inicial e do elitismo em {len(valores[0])} rodadas',
+                 fontweight='bold')
+    fig.tight_layout()
+    salvar(fig, destino/'caixeiro_fatorial.png')
+
+
 def comparacao(dados, destino):
     df = pd.read_csv(dados/'comparacao_50.csv')
     resumo = df.groupby(['metodo', 'populacao'], as_index=False).agg(
-        valor=('valor', 'mean'), tempo=('segundos', 'mean'))
+        valor=('valor', 'mean'), tempo=('segundos', 'mean'),
+        avaliacoes=('avaliacoes', 'mean'))
     ga = resumo[resumo.metodo == 'ga_50'].sort_values('populacao')
     lrs = resumo[resumo.metodo == 'lrs_50'].iloc[0]
     lrs_igual = resumo[resumo.metodo == 'lrs_50_mesmo_orcamento'].iloc[0]
+    nome_orcamento = f"LRS, {lrs_igual.avaliacoes:,.0f} avaliações".replace(',', '.')
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     x = np.arange(len(ga))
     axes[0].bar(x, ga.valor, color='#326f9e', width=.6)
     axes[0].axhline(lrs.valor, color='#c65353', linestyle='--',
                     label=f'LRS padrão: {lrs.valor:.1f}')
     axes[0].axhline(lrs_igual.valor, color='#7f5195', linestyle=':',
-                    label=f'LRS, 30.100 avaliações: {lrs_igual.valor:.1f}')
+                    label=f'{nome_orcamento}: {lrs_igual.valor:.1f}')
     axes[0].set(ylabel='Valor médio da função (menor é melhor)',
                 title='Qualidade', xticks=x,
                 xticklabels=[str(int(v)) for v in ga.populacao])
@@ -110,7 +156,7 @@ def comparacao(dados, destino):
     axes[1].axhline(lrs.tempo, color='#c65353', linestyle='--',
                     label=f'LRS padrão: {lrs.tempo:.2f} s')
     axes[1].axhline(lrs_igual.tempo, color='#7f5195', linestyle=':',
-                    label=f'LRS, 30.100 avaliações: {lrs_igual.tempo:.2f} s')
+                    label=f'{nome_orcamento}: {lrs_igual.tempo:.2f} s')
     axes[1].set(ylabel='Tempo médio (s)', title='Custo computacional',
                 xticks=x, xticklabels=[str(int(v)) for v in ga.populacao])
     axes[1].legend(loc='upper left', bbox_to_anchor=(1.01, 1), fontsize=8)
@@ -157,6 +203,7 @@ def main():
     continuos(dados, destino)
     sensibilidade(dados, destino)
     caixeiro(dados, destino)
+    caixeiro_fatorial(dados, destino)
     comparacao(dados, destino)
     rainhas(dados, destino)
 

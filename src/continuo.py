@@ -17,8 +17,8 @@ def buscar(problema: Problema, metodo: str, rng: np.random.Generator,
            max_avaliacoes: int | None = None) -> Resultado:
     if metodo not in {'hill', 'lrs', 'grs'}:
         raise ValueError('Método desconhecido')
-    if not 0 < epsilon <= 0.1 or not 0 < sigma < 1:
-        raise ValueError('Exige 0 < epsilon <= 0.1 e 0 < sigma < 1')
+    if not epsilon > 0 or not 0 < sigma < 1:
+        raise ValueError('Exige epsilon > 0 e 0 < sigma < 1')
     if max_avaliacoes is not None and max_avaliacoes < 1:
         raise ValueError('O orçamento de avaliações deve ser positivo')
     lo, hi = np.asarray(problema.inferior), np.asarray(problema.superior)

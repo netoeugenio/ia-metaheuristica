@@ -28,8 +28,10 @@ def limite_1_arvore(dist: np.ndarray, raiz: int = 0) -> float:
 def analisar(saida=Path('resultados'), tolerancia=.01):
     pontos = pd.read_csv(saida/'pontos_selecionados.csv').to_numpy(float)
     lb = limite_1_arvore(distancia(pontos))
-    rotas = pd.read_csv(saida/'caixeiro_rodadas.csv')
-    melhor = float(rotas.custo.min())
+    arquivos = ('caixeiro_rodadas.csv', 'caixeiro_aceitabilidade.csv',
+                'caixeiro_fatorial_rodadas.csv')
+    melhor = min(float(pd.read_csv(saida/nome).custo.min())
+                 for nome in arquivos if (saida/nome).exists())
     alvo_certificado = (1+tolerancia)*lb
     pd.DataFrame([dict(limite_inferior=lb, melhor_rota=melhor,
                        diferenca_relativa_maxima=(melhor/lb-1),

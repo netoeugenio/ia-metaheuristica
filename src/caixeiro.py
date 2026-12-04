@@ -72,16 +72,18 @@ class ResultadoGA:
     custo: float
     geracoes: int
     historico: list[float]
+    custo_final_populacao: float
 
 
 def genetico(dist: np.ndarray, rng: np.random.Generator, populacao: int = 100,
              max_geracoes: int = 500, elitismo: int = 2,
-             alvo: float | None = None) -> ResultadoGA:
+             alvo: float | None = None, usar_semente: bool = True) -> ResultadoGA:
     if not 0 <= elitismo < populacao or populacao < 3:
         raise ValueError('População/elitismo inválidos')
     genes = np.arange(1, len(dist))
     pop = [rng.permutation(genes) for _ in range(populacao)]
-    pop[0] = rota_vizinho_mais_proximo(dist)
+    if usar_semente:
+        pop[0] = rota_vizinho_mais_proximo(dist)
     melhor_rota, melhor_custo = None, float('inf')
     historico = []
     for geracao in range(max_geracoes+1):
@@ -91,7 +93,8 @@ def genetico(dist: np.ndarray, rng: np.random.Generator, populacao: int = 100,
             melhor_rota, melhor_custo = pop[ordem[0]].copy(), float(custos[ordem[0]])
         historico.append(melhor_custo)
         if geracao == max_geracoes or (alvo is not None and melhor_custo <= alvo):
-            return ResultadoGA(melhor_rota, melhor_custo, geracao, historico)
+            return ResultadoGA(melhor_rota, melhor_custo, geracao, historico,
+                               float(custos[ordem[0]]))
         filhos = [pop[i].copy() for i in ordem[:elitismo]]
         while len(filhos) < populacao:
             pai = torneio(pop, custos, rng)

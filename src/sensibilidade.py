@@ -39,7 +39,7 @@ def executar(saida=Path('resultados'), rodadas=100, semente=87897,
     for pi in range(len(CONTINUOS)):
         p = CONTINUOS[pi]
         referencia = referencia_numerica(pi)
-        for metodo, grade in (('hill', (.01, .025, .05, .1)),
+        for metodo, grade in (('hill', (.01, .025, .05, .1, .25, .5, .75, 1., 2., 5.)),
                               ('lrs', (.05, .1, .2, .4, .8))):
             for parametro in grade:
                 for rodada in range(rodadas):

@@ -23,7 +23,7 @@ graficos/                   figuras geradas a partir dos resultados
 
 ## Como abrir o relatório
 
-Abra `RELATORIO.pdf` para ler ou enviar o relatório com os seis gráficos incorporados. O PDF funciona mesmo sem extrair o ZIP. Para editar `RELATORIO.md`, extraia o ZIP inteiro, abra a pasta do projeto no VS Code e use **Ctrl+Shift+V** para visualizar a prévia Markdown. As imagens do Markdown usam caminhos relativos à pasta `graficos/`; ao abrir somente o `.md` de dentro do ZIP, elas podem não aparecer. Se os acentos forem exibidos incorretamente, use **Reopen with Encoding → UTF-8** no VS Code.
+Abra `RELATORIO.pdf` para ler ou enviar o relatório com os gráficos incorporados. O PDF funciona mesmo sem extrair o ZIP. Para editar `RELATORIO.md`, extraia o ZIP inteiro, abra a pasta do projeto no VS Code e use **Ctrl+Shift+V** para visualizar a prévia Markdown. As imagens do Markdown usam caminhos relativos à pasta `graficos/`; ao abrir somente o `.md` de dentro do ZIP, elas podem não aparecer. Se os acentos forem exibidos incorretamente, use **Reopen with Encoding → UTF-8** no VS Code.
 
 ## Instalação e execução
 
@@ -33,8 +33,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python -m src.experimentos continuos --rodadas 100
 .venv\Scripts\python -m src.experimentos rainhas --rainhas-92
 .venv\Scripts\python -m src.experimentos caixeiro --rodadas 10
-.venv\Scripts\python -m src.limite_caixeiro
+.venv\Scripts\python -m src.experimentos caixeiro_fatorial --rodadas 30
 .venv\Scripts\python -m src.aceitabilidade
+.venv\Scripts\python -m src.limite_caixeiro
 .venv\Scripts\python -m src.experimentos comparacao --rodadas 10
 .venv\Scripts\python -m src.sensibilidade
 .venv\Scripts\python -m src.relatorio
@@ -50,9 +51,9 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 - Na parte contínua, cada combinação de função e método é executada 100 vezes, com até 1000 iterações por rodada e parada após 200 iterações sem melhora. As sementes são independentes e determinísticas.
 - Hill Climbing começa no limite inferior e usa perturbação uniforme por coordenada em `[-ε, ε]`, com ε=0,1. LRS usa ruído normal por coordenada com σ=0,2. GRS sorteia uniformemente no domínio. Candidatos fora da caixa são rejeitados.
 - A moda de resultados reais exatos em geral não existe de modo útil; a tabela usa valores arredondados a duas casas, além de média, desvio, melhor valor, iterações e tempo. A escolha do arredondamento deve ser informada no relatório.
-- A análise de sensibilidade percorre grades explícitas de ε e σ para as seis funções. Nas funções 1, 3 e 4 o ótimo conhecido é zero; nas funções 2, 5 e 6 a referência é estimada por malha numérica refinada. Relata sucesso em três precisões absolutas: 0,1; 0,01; 0,001, e os menores parâmetros observados com pelo menos 1% ou 50% de sucesso. Isso não prova um mínimo matemático global dos parâmetros.
+- A análise de sensibilidade percorre grades explícitas de ε e σ para as seis funções. A execução principal mantém ε=0,1; a varredura suplementar de Hill Climbing inclui valores maiores para verificar alcance do ótimo. Nas funções 1, 3 e 4 o ótimo conhecido é zero; nas funções 2, 5 e 6 a referência é estimada por malha numérica refinada. Relata sucesso em três precisões absolutas: 0,1; 0,01; 0,001, e os menores parâmetros observados com pelo menos 1% ou 50% de sucesso. Isso não prova um mínimo matemático global dos parâmetros.
 - Em 8 rainhas, um vetor com 8 linhas (0 a 7) representa uma rainha por coluna. A aptidão é `28 - pares atacantes`; o ótimo vale 28. Estado corrente e melhor estado são mantidos separadamente.
-- No drone, selecionam-se 35 pontos de cada região (140 ao todo) e a origem é fixa. Cada cromossomo é uma permutação dos índices 1 a 140; a rota sempre começa e termina em 0. A distância é euclidiana em 3D. Uma rota de vizinho mais próximo, implementada no projeto, entra como semente da população; os demais indivíduos são aleatórios. Compara-se elitismo de 0 e 2 indivíduos.
+- No drone, selecionam-se 35 pontos de cada região (140 ao todo) e a origem é fixa. Cada cromossomo é uma permutação dos índices 1 a 140; a rota sempre começa e termina em 0. A distância é euclidiana em 3D. O experimento original usa uma rota de vizinho mais próximo como semente. Um experimento fatorial adicional compara populações com e sem essa rota, cada uma com elitismo de 0 e 2 indivíduos, em 30 rodadas por condição.
 - Na comparação de 50 dimensões, o GA utiliza SBX com índice de distribuição 1 e mutação gaussiana; tamanhos de população 50, 100 e 200 são comparados com LRS. Há também uma LRS com orçamento de avaliações igual ao GA de 100 indivíduos. A função desta seção usa `cos(πx)` conforme impresso no enunciado, diferente da função 4.
 - A seção de 50 dimensões não informa limites para `x`; foi adotada a caixa `[-5,12; 5,12]` por coordenada, a mesma da função 4. O relatório identifica essa caixa como hipótese experimental, não como regra definida pelo professor.
 

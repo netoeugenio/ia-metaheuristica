@@ -78,6 +78,46 @@ def executar_caixeiro(saida, csv, semente, rodadas=10, alvo=None):
     pd.DataFrame(linhas).to_csv(saida/'caixeiro_rodadas.csv', index=False)
 
 
+def executar_caixeiro_fatorial(saida, csv, semente, rodadas=30):
+    pontos = carregar_pontos(csv, 35, np.random.default_rng(semente))
+    dist = distancia(pontos)
+    referencia = float(pd.read_csv(saida/'caixeiro_rodadas.csv').custo.min())
+    alvo = referencia * 1.01
+    linhas = []
+    for usar_semente in (False, True):
+        for elitismo in (0, 2):
+            for rodada in range(rodadas):
+                inicio = perf_counter()
+                r = genetico(dist, np.random.default_rng(semente+2_000_000+rodada),
+                             elitismo=elitismo, usar_semente=usar_semente)
+                geracoes_alvo = [i for i, valor in enumerate(r.historico) if valor <= alvo]
+                linhas.append(dict(usar_semente=usar_semente, elitismo=elitismo,
+                                   rodada=rodada+1, custo=r.custo,
+                                   custo_final_populacao=r.custo_final_populacao,
+                                   geracoes=r.geracoes, atingiu=bool(geracoes_alvo),
+                                   geracao_atingimento=geracoes_alvo[0] if geracoes_alvo else np.nan,
+                                   alvo=alvo, segundos=perf_counter()-inicio,
+                                   rota=' '.join(map(str, r.rota))))
+                if (rodada+1) % 5 == 0:
+                    pd.DataFrame(linhas).to_csv(saida/'caixeiro_fatorial_rodadas.csv', index=False)
+                    print(f'Drone: semente={usar_semente}, elitismo={elitismo}, '
+                          f'rodadas={rodada+1}/{rodadas}', flush=True)
+    df = pd.DataFrame(linhas)
+    resumos = []
+    for (usar_semente, elitismo), grupo in df.groupby(['usar_semente','elitismo']):
+        geracoes = grupo.loc[grupo.atingiu, 'geracao_atingimento']
+        frequencias = geracoes.value_counts()
+        moda = int(frequencias.index[0]) if len(frequencias) and frequencias.iloc[0] > 1 else np.nan
+        resumos.append(dict(usar_semente=usar_semente, elitismo=elitismo,
+                            rodadas=len(grupo), custo_medio=grupo.custo.mean(),
+                            melhor_custo=grupo.custo.min(),
+                            custo_final_populacao_medio=grupo.custo_final_populacao.mean(),
+                            sucessos=int(grupo.atingiu.sum()),
+                            mediana_geracoes=geracoes.median() if len(geracoes) else np.nan,
+                            moda_geracoes=moda, tempo_medio=grupo.segundos.mean()))
+    pd.DataFrame(resumos).to_csv(saida/'caixeiro_fatorial_resumo.csv', index=False)
+
+
 def executar_comparacao(saida, semente, rodadas=10):
     linhas = []
     curvas = []
@@ -87,31 +127,41 @@ def executar_comparacao(saida, semente, rodadas=10):
                 rng = np.random.default_rng(semente+10000*tamanho+rodada)
                 inicio = perf_counter()
                 if metodo == 'ga_50':
-                    r = genetico_real(rng, populacao=tamanho)
+                    r = genetico_real(rng, populacao=tamanho,
+                                      max_geracoes=1500, paciencia=250)
                     valor, iteracoes, avaliacoes = r.valor, r.geracoes, r.avaliacoes
+                    geracao_5pct = next(i for i, v in enumerate(r.historico)
+                                         if v <= 1.05*r.valor)
                     curvas.extend(dict(populacao=tamanho, rodada=rodada+1,
-                                       geracao=i, valor=v)
-                                  for i, v in enumerate(r.historico))
+                                       geracao=i, valor=r.historico[min(i, r.geracoes)])
+                                  for i in range(1501))
                 else:
                     igual = metodo == 'lrs_50_mesmo_orcamento'
+                    alvo_avaliacoes = (next(linha['avaliacoes'] for linha in linhas
+                                           if linha['metodo'] == 'ga_50'
+                                           and linha['populacao'] == 100
+                                           and linha['rodada'] == rodada+1)
+                                        if igual else None)
                     r = buscar(COMPARACAO, 'lrs', rng,
-                               max_iter=100000 if igual else 30000,
-                               paciencia=100001 if igual else 3000,
+                               max_iter=alvo_avaliacoes+5000 if igual else 30000,
+                               paciencia=alvo_avaliacoes+5001 if igual else 3000,
                                sigma=.2,
-                               max_avaliacoes=30100 if igual else None)
-                    if igual and r.avaliacoes != 30100:
-                        raise RuntimeError('LRS não atingiu o orçamento de 30.100 avaliações')
+                               max_avaliacoes=alvo_avaliacoes)
+                    if igual and r.avaliacoes != alvo_avaliacoes:
+                        raise RuntimeError('LRS não atingiu o mesmo orçamento do GA')
                     valor, iteracoes, avaliacoes = r.valor, r.iteracoes, r.avaliacoes
+                    geracao_5pct = np.nan
                 linhas.append(dict(metodo=metodo, populacao=tamanho, rodada=rodada+1,
                                    valor=valor, iteracoes=iteracoes,
-                                   avaliacoes=avaliacoes, segundos=perf_counter()-inicio))
+                                   avaliacoes=avaliacoes, geracao_5pct=geracao_5pct,
+                                   segundos=perf_counter()-inicio))
     pd.DataFrame(linhas).to_csv(saida/'comparacao_50.csv', index=False)
     pd.DataFrame(curvas).to_csv(saida/'comparacao_50_convergencia.csv', index=False)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('etapa', choices=['continuos','rainhas','caixeiro','comparacao','tudo'])
+    ap.add_argument('etapa', choices=['continuos','rainhas','caixeiro','caixeiro_fatorial','comparacao','tudo'])
     ap.add_argument('--csv', type=Path, default=Path('dados/CaixeiroGruposGA.csv'))
     ap.add_argument('--saida', type=Path, default=Path('resultados'))
     ap.add_argument('--semente', type=int, default=87897)
@@ -126,6 +176,8 @@ def main():
         executar_rainhas(args.saida, args.semente, args.rainhas_92)
     if args.etapa in ('caixeiro','tudo'):
         executar_caixeiro(args.saida, args.csv, args.semente, args.rodadas, args.alvo_caixeiro)
+    if args.etapa == 'caixeiro_fatorial':
+        executar_caixeiro_fatorial(args.saida, args.csv, args.semente, args.rodadas)
     if args.etapa in ('comparacao','tudo'):
         executar_comparacao(args.saida, args.semente, args.rodadas)
 

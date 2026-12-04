@@ -18,8 +18,8 @@ def sbx(pai, mae, rng, eta=1.):
     return .5*((1+gamma)*pai+(1-gamma)*mae), .5*((1-gamma)*pai+(1+gamma)*mae)
 
 
-def genetico_real(rng, populacao=100, max_geracoes=300, elitismo=2,
-                  pm=.1, passo=.03, paciencia=80):
+def genetico_real(rng, populacao=100, max_geracoes=1500, elitismo=2,
+                  pm=.1, passo=.03, paciencia=250):
     lo, hi = np.array(COMPARACAO.inferior), np.array(COMPARACAO.superior)
     pop = rng.uniform(lo, hi, (populacao, 50))
     melhor = float('inf')

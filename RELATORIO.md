@@ -6,7 +6,7 @@
 
 ## Resumo
 
-Este trabalho implementa métodos de busca local, busca aleatória e computação evolutiva para problemas contínuos e combinatórios. Foram programados Hill Climbing, Busca Local Aleatória, Busca Global Aleatória, Têmpera Simulada e dois algoritmos genéticos. Em 1.800 rodadas contínuas, a configuração imposta para Hill Climbing revelou forte dependência do ponto inicial e do tamanho do passo. A Têmpera Simulada encontrou as 92 soluções distintas das 8 rainhas em 756 reinícios. No problema do drone, uma rota construtiva simples foi usada como semente do GA; dez rodadas por configuração mostraram melhora do melhor custo quando se preservaram dois elites. Na função de 50 dimensões, populações maiores reduziram o custo médio, com maior tempo e número de avaliações. Um limite inferior independente mostra que os resultados do drone não certificam proximidade do ótimo global.
+Este trabalho implementa métodos de busca local, busca aleatória e computação evolutiva para problemas contínuos e combinatórios. Foram programados Hill Climbing, Busca Local Aleatória, Busca Global Aleatória, Têmpera Simulada e dois algoritmos genéticos. Em 1.800 rodadas contínuas, a configuração ε=0,1 de Hill Climbing revelou forte dependência do ponto inicial e do passo; uma varredura suplementar encontrou sucesso na esfera com ε=0,75. A Têmpera Simulada encontrou as 92 soluções distintas das 8 rainhas em 756 reinícios. No problema do drone, um experimento adicional de 120 rodadas separou os efeitos de inserir uma rota construtiva e preservar dois elites. A rota inicial teve efeito dominante nesta configuração; o elitismo beneficiou a condição com essa rota, mas não a condição de população inteiramente aleatória. Na função de 50 dimensões, populações maiores reduziram o custo médio, com maior tempo e número de avaliações. Um limite inferior independente mostra que os resultados do drone não certificam proximidade do ótimo global.
 
 ## 1. Introdução
 
@@ -22,7 +22,7 @@ Todas as implementações são próprias, escritas em Python. NumPy foi usado pa
 
 As seis funções, os domínios e o sentido de otimização constam de `src/funcoes.py`. Hill Climbing parte do limite inferior de cada coordenada e sorteia um vizinho a uma distância de até ε=0,1 por coordenada. LRS parte de um ponto uniforme no domínio e usa perturbação normal com σ=0,2. GRS parte de ponto uniforme e sorteia candidatos uniformemente em toda a caixa. Uma solução só substitui a atual quando melhora estritamente o valor objetivo. Candidatos fora dos limites são rejeitados. Cada algoritmo executa até 1000 iterações, com parada antecipada após 200 tentativas sem melhora. Foram feitas 100 rodadas por combinação de função e algoritmo.
 
-Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida: aumentar artificialmente os intervalos apenas para obter uma moda perderia precisão. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas seis funções. Para as funções 1, 3 e 4, o ótimo conhecido é zero; para as funções 2, 5 e 6, foi estimada uma referência independente por malha 2D refinada, sem alegar prova de ótimo global. Sucesso é apresentado em três tolerâncias absolutas: 0,1; 0,01; e 0,001. Um “menor parâmetro” é informado apenas dentro da grade testada, com critérios separados de pelo menos um sucesso e de 50% de sucesso em 100 rodadas. O enunciado indica ε pequeno, 0,1, para Hill Climbing; a varredura respeita esse limite. Nenhum slide ou enunciado fixa os limiares de precisão e sucesso adotados. A função 5 é implementada com o termo `x1·cos(x1)/20`, conforme a leitura visual da fórmula impressa.
+Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida: aumentar artificialmente os intervalos apenas para obter uma moda perderia precisão. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas seis funções. Para as funções 1, 3 e 4, o ótimo conhecido é zero; para as funções 2, 5 e 6, foi estimada uma referência independente por malha 2D refinada, sem alegar prova de ótimo global. Sucesso é apresentado em três tolerâncias absolutas: 0,1; 0,01; e 0,001. Um “menor parâmetro” é informado apenas dentro da grade testada, com critérios separados de pelo menos um sucesso e de 50% de sucesso em 100 rodadas. A execução principal de Hill Climbing mantém ε=0,1, conforme o enunciado; apenas a varredura suplementar testa ε maiores para investigar o alcance do ótimo. Nenhum slide ou enunciado fixa os limiares de precisão e sucesso adotados. A função 5 é implementada com o termo `x1·cos(x1)/20`, conforme a leitura visual da fórmula impressa.
 
 ### 2.3 Oito rainhas
 
@@ -30,13 +30,13 @@ Cada cromossomo contém oito inteiros entre 0 e 7, indicando a linha da rainha e
 
 ### 2.4 Caixeiro viajante em 3D
 
-O CSV contém quatro grupos de 40 pontos e a origem. Foram escolhidos aleatoriamente 35 pontos de cada grupo. A origem é mantida fixa como índice 0, e cada indivíduo é uma permutação dos demais índices. A função custo soma distâncias euclidianas entre pontos consecutivos, incluindo o retorno à origem. Uma rota é construída pelo método do vizinho mais próximo, implementado neste projeto, e usada como um indivíduo inicial; os outros 99 são permutações aleatórias. A seleção é por torneio de três. O cruzamento preserva um trecho entre dois pontos e preenche o restante pela ordem do outro pai, sem duplicações. A mutação troca dois genes com probabilidade de 1%. A população tem 100 indivíduos e é executada por até 500 gerações. Para avaliar o elitismo, são comparados `Ne=0` e `Ne=2`.
+O CSV contém quatro grupos de 40 pontos e a origem. Foram escolhidos aleatoriamente 35 pontos de cada grupo. A origem é mantida fixa como índice 0, e cada indivíduo é uma permutação dos demais índices. A função custo soma distâncias euclidianas entre pontos consecutivos, incluindo o retorno à origem. Uma rota é construída pelo método do vizinho mais próximo, implementado neste projeto, e usada como um indivíduo inicial na configuração original; os outros 99 são permutações aleatórias. A seleção é por torneio de três. O cruzamento preserva um trecho entre dois pontos e preenche o restante pela ordem do outro pai, sem duplicações. A mutação troca dois genes com probabilidade de 1%. A população tem 100 indivíduos e é executada por até 500 gerações. Um experimento fatorial suplementar compara populações com e sem rota inicial e `Ne=0` ou `Ne=2`, com 30 rodadas por condição e as mesmas sementes entre condições. São registrados tanto o melhor custo da execução quanto o melhor custo da população final, para distinguir a memória externa da preservação interna de indivíduos.
 
 A regra de solução aceitável aparece na página 87 do PDF dos slides: atingir uma tolerância em relação a um ótimo de referência. A expressão impressa, `Ψ(xi) ≤ |Ψ(x*) − ε|`, não é adequada, literalmente, para tolerância positiva de um custo a minimizar: se `Ψ(x*)` for o mínimo, reduzir o limiar abaixo dele pode impossibilitar a parada. A interpretação operacional matematicamente consistente é `custo(xi) ≤ custo_referência + ε`, ou `≤ (1+δ)·custo_referência` para tolerância relativa δ. Como o ótimo global do circuito não é fornecido, as rodadas piloto definem o menor custo observado como *melhor conhecido*. δ=1% mede proximidade **apenas desse valor observado**, e as rodadas de avaliação usam sementes distintas das rodadas piloto. Um limite inferior independente, calculado por árvore geradora mínima dos pontos exceto a origem mais as duas menores arestas incidentes à origem (1-tree), ajuda a avaliar o que é demonstrável sobre o ótimo. Esse limite não é um método de otimização pronto nem substitui o GA.
 
 ### 2.5 Comparação em 50 dimensões
 
-Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100 e 200. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. Uma segunda configuração de LRS executa exatamente 30.100 avaliações válidas, igual ao GA de população 100 em 300 gerações mais a população inicial. Candidatos fora do domínio não contam como avaliação da função. A qualidade final é interpretada junto com número de avaliações e tempo.
+Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100 e 200, com até 1500 gerações e parada após 250 gerações sem melhora. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. Uma segunda configuração de LRS usa em cada rodada exatamente o mesmo número de avaliações válidas do GA de população 100 correspondente; candidatos fora do domínio não contam como avaliação da função. Como medida descritiva de aproximação ao resultado final observado, registra-se a primeira geração em que o melhor valor chega a 5% do valor final da própria rodada. Isso não certifica convergência matemática. A qualidade final é interpretada junto com número de avaliações e tempo.
 
 O enunciado não especifica limites das 50 coordenadas. Foi adotado `[-5,12; 5,12]` por coordenada como **convenção experimental**, porque é o domínio dado para a função 4 e o domínio frequentemente usado na função de Rastrigin convencional. A função da seção 2.3, porém, imprime `cos(πxi)`, enquanto a convencional usa `cos(2πxi)`; a literatura não determina o domínio obrigatório para esta variante. O resultado deve ser lido condicionado à caixa declarada.
 
@@ -48,13 +48,19 @@ Nas 100 rodadas da função esfera, LRS obteve valor médio 268,29 e GRS 45,28; 
 
 Para as 8 rainhas, o primeiro sucesso ocorreu em 2.782 iterações. A busca completa encontrou 92 soluções válidas e distintas em 756 reinícios, 999.010 iterações e 73,82 segundos nesta execução.
 
-No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo observado foi 1.762,53, com elitismo. Essa diferença é **descritiva apenas para o GA inicializado com uma rota construtiva**; sem uma condição de população inteiramente aleatória, não é possível separar o efeito da semente da generalidade do ganho por elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**. O limite inferior 1-tree foi 1.247,80. A razão entre a melhor rota piloto e esse limite é 1,413; portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 41,3% acima do ótimo.
+No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição com essa rota, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo piloto observado foi 1.762,53, com elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**.
 
-Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 para populações 50, 100 e 200; os tempos médios desta execução foram 0,45 s, 0,97 s e 2,14 s, com 15.050, 30.100 e 60.200 avaliações, respectivamente. A LRS padrão teve média 476,09 em 0,13 s e usou em média 8.507 avaliações. Com as mesmas 30.100 avaliações do GA de população 100, LRS obteve média 458,74 em 0,45 s. O GA com 200 indivíduos obteve o menor valor médio, mas dobrou o número de avaliações em relação ao de 100 e reduziu o valor em 22,6%. A curva média do GA continuou descendo entre as gerações 220 e 300 em todos os três tamanhos; **não há evidência de estagnação completa** nesse intervalo. A população 100 é um compromisso possível quando se valorizam tempo e qualidade, mas não é demonstravelmente a melhor escolha para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
+Para separar os efeitos da inicialização e do elitismo, foram feitas 30 novas rodadas por cada uma das quatro combinações. Sem rota inicial, o melhor custo acumulado médio foi 4.449,62 com `Ne=0` e 4.691,22 com `Ne=2`; nenhuma rodada atingiu o limiar operacional. Com a rota inicial, essas médias foram 1.791,99 e 1.779,69, respectivamente, e `Ne=2` atingiu o limiar em 15 de 30 rodadas. O melhor custo da população final sem elitismo e com rota inicial foi, em média, 3.150,34: o algoritmo encontrou a boa rota inicial, mas frequentemente a perdeu da população. Com elitismo, o melhor custo da população final coincidiu com o melhor histórico. Assim, nesta configuração, o efeito da rota inicial foi grande, e o efeito do elitismo dependeu dela. As médias sem semente indicam que duas cópias preservadas não bastaram para compensar a falta de uma solução inicial forte em 500 gerações. A moda de gerações continua não definida quando os sucessos não compartilham a mesma geração; não se alterou a discretização apenas para produzir uma moda.
+
+O limite inferior 1-tree foi 1.247,80. A melhor rota de todos os experimentos custou 1.758,56; a razão entre ela e esse limite é 1,409. Portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 40,9% acima do ótimo.
+
+Na função de 50 dimensões, as médias do GA foram 254,96, 175,80 e 79,43 para populações 50, 100 e 200; os tempos médios desta execução foram 2,90 s, 5,62 s e 11,27 s, com 75.050, 150.100 e 300.200 avaliações, respectivamente. Todas as dez rodadas de cada população chegaram ao teto de 1.500 gerações, sem acionar a parada por 250 gerações sem melhora. A LRS padrão teve média 476,09 em 0,13 s e usou em média 8.507 avaliações. Com exatamente as mesmas avaliações do GA de população 100 em cada rodada, LRS obteve média 443,43 em 2,49 s. O GA com 200 indivíduos obteve o menor valor médio, 54,8% abaixo do GA de 100, mas utilizou o dobro de avaliações e de tempo aproximadamente. A primeira geração a até 5% do valor final da própria rodada ocorreu, em média, nas gerações 634,0, 273,6 e 619,8 para populações 50, 100 e 200. Essas gerações descrevem aproximação ao resultado observado, não convergência ao ótimo. A curva média de 50 ainda caía entre as gerações 1.400 e 1.500; as curvas médias de 100 e 200 estavam quase estáveis nessa faixa, embora a condição de parada por falta de melhora não tenha disparado. A população 100 é um compromisso possível quando se valorizam tempo e qualidade, mas não é demonstravelmente a melhor escolha para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
 
 **Limitação já demonstrada:** para a função esfera, Hill Climbing parte de `(-100,-100)`. Com deslocamento máximo de 0,1 por coordenada e 1000 iterações, cada coordenada pode avançar no máximo 100 unidades, e isso só ocorreria se todos os passos fossem na direção ideal e tivessem magnitude máxima. Na prática, a amostragem aleatória e a rejeição de movimentos ruins tornam impossível esperar convergência à origem com essa configuração. O resultado deve ser relatado como efeito dos parâmetros obrigatórios.
 
-Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε testados entre 0,01 e 0,1 levou Hill Climbing a uma solução com erro até 0,01 em qualquer das seis funções. Para LRS, na tolerância 0,01, o menor σ com ao menos um sucesso foi 0,05 na esfera, nas duas gaussianas e nas funções 5 e 6; foi 0,4 em Ackley e Rastrigin. Exigindo pelo menos 50 sucessos em 100 rodadas, o menor σ foi 0,2 na esfera e 0,05 nas duas gaussianas; nenhuma configuração da grade atingiu esse patamar nas outras quatro funções. Um sucesso isolado não demonstra confiabilidade nem determina um parâmetro mínimo universal. As tabelas do apêndice informam as taxas nas três tolerâncias e distinguem os ótimos conhecidos das referências numéricas estimadas.
+Na varredura suplementar de parâmetros (100 rodadas por ponto da grade), o Hill Climbing não atingiu erro de até 0,01 com ε entre 0,01 e 0,5 em nenhuma função. Com ε=0,75, a esfera teve 92 sucessos em 100 rodadas e as duas gaussianas tiveram um. Para essas duas funções, 0,75 foi o menor ε com ao menos um sucesso nessa tolerância; somente a esfera atingiu o critério de 50% de sucesso. Ackley, Rastrigin e função 6 tiveram sucessos apenas sob tolerância mais frouxa de 0,1, e a função 5 não teve sucessos em nenhuma das três tolerâncias. Assim, a afirmação anterior de que Hill Climbing “não encontra” o alvo em nenhuma função era válida apenas para a grade restrita até ε=0,1. O resultado principal exigido pelo enunciado continua com ε=0,1.
+
+Para LRS, na tolerância 0,01, o menor σ com ao menos um sucesso foi 0,05 na esfera, nas duas gaussianas e nas funções 5 e 6; foi 0,4 em Ackley e Rastrigin. Exigindo pelo menos 50 sucessos em 100 rodadas, o menor σ foi 0,2 na esfera e 0,05 nas duas gaussianas; nenhuma configuração da grade atingiu esse patamar nas outras quatro funções. Um sucesso isolado não demonstra confiabilidade nem determina um parâmetro mínimo universal. As tabelas do apêndice informam as taxas nas três tolerâncias e distinguem os ótimos conhecidos das referências numéricas estimadas.
 
 ### Visualizações dos resultados
 
@@ -66,25 +72,33 @@ Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε test
 
 **Figura 2.** Taxa de sucesso nas seis funções para diferentes σ e tolerâncias. Cada ponto resume 100 rodadas; nas funções 2, 5 e 6, a referência é uma estimativa numérica independente.
 
+![Taxa de sucesso do Hill Climbing nas seis funções e três tolerâncias](graficos/sensibilidade_hill.png)
+
+**Figura 3.** Variação suplementar de ε no Hill Climbing, com 100 rodadas por ponto. A linha vertical marca o valor ε=0,1 usado na execução principal exigida pelo enunciado.
+
 ![Custos finais das rotas do drone com e sem elitismo](graficos/caixeiro_elitismo.png)
 
-**Figura 3.** Dez rodadas por condição do drone. Os pontos representam execuções individuais e o traço preto indica a média.
+**Figura 4.** Dez rodadas piloto por condição do drone com a rota inicial construtiva. Os pontos representam execuções individuais e o traço preto indica a média.
+
+![Comparação do drone com e sem rota inicial e elitismo](graficos/caixeiro_fatorial.png)
+
+**Figura 5.** Trinta rodadas por combinação da rota inicial com `Ne=0` ou `Ne=2`. As caixas resumem a distribuição dos melhores custos acumulados; a linha tracejada é o alvo operacional, definido sobre o melhor custo piloto observado.
 
 ![Valor objetivo e tempo para três tamanhos de população em 50 dimensões](graficos/comparacao_50.png)
 
-**Figura 4.** Na função de 50 dimensões, uma população maior reduziu o valor médio, com aumento das avaliações e do tempo médio. As linhas mostram a LRS padrão e a LRS com 30.100 avaliações válidas.
+**Figura 6.** Na função de 50 dimensões, qualidade e tempo médios por tamanho de população. As linhas mostram a LRS padrão e a LRS com o mesmo número de avaliações válidas do GA de população 100 na rodada correspondente.
 
 ![Curvas de convergência do algoritmo genético em 50 dimensões](graficos/comparacao_50_convergencia.png)
 
-**Figura 5.** Média do melhor valor acumulado em dez rodadas por população ao longo das 300 gerações.
+**Figura 7.** Média do melhor valor acumulado em dez rodadas por população ao longo de até 1.500 gerações. Se uma rodada termina antes pelo critério de paciência, seu valor final é mantido na curva para calcular a média.
 
 ![Tabuleiro com uma solução válida do problema das oito rainhas](graficos/oito_rainhas.png)
 
-**Figura 6.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
+**Figura 8.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
 
 ## 4. Conclusões
 
-As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema de maximização das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, dois elites reduziram o custo médio observado nesta amostra com rota inicial construtiva; uma conclusão geral sobre o operador exigiria comparar também populações sem essa semente. Na comparação de 50 dimensões, a população 200 obteve o menor valor médio, enquanto a de 100 exigiu metade das avaliações; as curvas ainda melhoravam na geração 300. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
+As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema de maximização das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, a rota inicial construtiva influenciou fortemente a qualidade final. Preservar dois elites melhorou a condição com essa rota e impediu a perda dela na população; sem a rota, o elitismo não melhorou o custo médio nesta amostra. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. Em 50 dimensões, a população 200 alcançou a menor média com o maior orçamento, e as curvas indicam ritmos distintos de melhora entre os três tamanhos. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
 
 ## Referências
 
@@ -131,6 +145,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 01_esfera | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 18360.3512 | 18192.6632 |
 | 01_esfera | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16791.1586 | 16471.2870 |
 | 01_esfera | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 13864.0156 | 13285.9044 |
+| 01_esfera | hill | 0.2500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 6771.0830 | 5787.9011 |
+| 01_esfera | hill | 0.5000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 565.0999 | 122.0481 |
+| 01_esfera | hill | 0.7500 | 0.0000 | 1.0000 | 0.9200 | 0.2200 | 0.0036 | 0.0000 |
+| 01_esfera | hill | 1.0000 | 0.0000 | 1.0000 | 0.8600 | 0.2300 | 0.0043 | 0.0000 |
+| 01_esfera | hill | 2.0000 | 0.0000 | 1.0000 | 0.5200 | 0.0200 | 0.0162 | 0.0004 |
+| 01_esfera | hill | 5.0000 | 0.0000 | 0.7000 | 0.1000 | 0.0200 | 0.1006 | 0.0000 |
 | 01_esfera | lrs | 0.0500 | 0.0000 | 0.0200 | 0.0200 | 0.0200 | 3820.7142 | 0.0000 |
 | 01_esfera | lrs | 0.1000 | 0.0000 | 0.1300 | 0.1300 | 0.1300 | 1967.3122 | 0.0000 |
 | 01_esfera | lrs | 0.2000 | 0.0000 | 0.5300 | 0.5100 | 0.4400 | 254.2967 | 0.0000 |
@@ -140,6 +160,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 02_duas_gaussianas | hill | 0.0250 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
 | 02_duas_gaussianas | hill | 0.0500 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
 | 02_duas_gaussianas | hill | 0.1000 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
+| 02_duas_gaussianas | hill | 0.2500 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0062 | 1.0064 |
+| 02_duas_gaussianas | hill | 0.5000 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0055 | 1.0064 |
+| 02_duas_gaussianas | hill | 0.7500 | 2.0031 | 0.0100 | 0.0100 | 0.0000 | 1.0142 | 2.0015 |
+| 02_duas_gaussianas | hill | 1.0000 | 2.0031 | 0.1500 | 0.1200 | 0.0100 | 1.1514 | 2.0022 |
+| 02_duas_gaussianas | hill | 2.0000 | 2.0031 | 0.9700 | 0.3300 | 0.0200 | 1.9774 | 2.0031 |
+| 02_duas_gaussianas | hill | 5.0000 | 2.0031 | 0.3900 | 0.0300 | 0.0000 | 1.8188 | 1.9977 |
 | 02_duas_gaussianas | lrs | 0.0500 | 2.0031 | 0.7100 | 0.7100 | 0.7100 | 1.7140 | 2.0031 |
 | 02_duas_gaussianas | lrs | 0.1000 | 2.0031 | 0.6900 | 0.6900 | 0.6900 | 1.6940 | 2.0031 |
 | 02_duas_gaussianas | lrs | 0.2000 | 2.0031 | 0.6800 | 0.6800 | 0.6100 | 1.6837 | 2.0031 |
@@ -149,6 +175,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 03_ackley | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9591 | 15.9590 |
 | 03_ackley | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9593 | 15.9590 |
 | 03_ackley | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9604 | 15.9590 |
+| 03_ackley | hill | 0.2500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9617 | 15.9590 |
+| 03_ackley | hill | 0.5000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9620 | 15.9600 |
+| 03_ackley | hill | 0.7500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9620 | 15.9598 |
+| 03_ackley | hill | 1.0000 | 0.0000 | 0.1200 | 0.0000 | 0.0000 | 1.0422 | 0.0249 |
+| 03_ackley | hill | 2.0000 | 0.0000 | 0.0300 | 0.0000 | 0.0000 | 0.6657 | 0.0223 |
+| 03_ackley | hill | 5.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 1.8710 | 0.2676 |
 | 03_ackley | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.1152 | 2.5799 |
 | 03_ackley | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.0702 | 2.5802 |
 | 03_ackley | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.0130 | 2.5839 |
@@ -158,6 +190,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 04_rastrigin | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7479 | 49.7474 |
 | 04_rastrigin | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7493 | 49.7475 |
 | 04_rastrigin | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7547 | 49.7475 |
+| 04_rastrigin | hill | 0.2500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7954 | 49.7474 |
+| 04_rastrigin | hill | 0.5000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.8197 | 40.9232 |
+| 04_rastrigin | hill | 0.7500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 39.9406 | 13.2167 |
+| 04_rastrigin | hill | 1.0000 | 0.0000 | 0.0700 | 0.0000 | 0.0000 | 1.2196 | 0.0110 |
+| 04_rastrigin | hill | 2.0000 | 0.0000 | 0.0300 | 0.0000 | 0.0000 | 1.4861 | 0.0316 |
+| 04_rastrigin | hill | 5.0000 | 0.0000 | 0.0100 | 0.0000 | 0.0000 | 2.7170 | 0.0469 |
 | 04_rastrigin | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.4996 | 0.9953 |
 | 04_rastrigin | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.9159 | 0.9987 |
 | 04_rastrigin | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.8685 | 0.9955 |
@@ -167,6 +205,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 05_funcao_5 | hill | 0.0250 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4370 | 1.4370 |
 | 05_funcao_5 | hill | 0.0500 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4369 | 1.4370 |
 | 05_funcao_5 | hill | 0.1000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4368 | 1.4370 |
+| 05_funcao_5 | hill | 0.2500 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4362 | 1.4370 |
+| 05_funcao_5 | hill | 0.5000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4347 | 1.4368 |
+| 05_funcao_5 | hill | 0.7500 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4337 | 1.4369 |
+| 05_funcao_5 | hill | 1.0000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4315 | 1.4369 |
+| 05_funcao_5 | hill | 2.0000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4243 | 1.4369 |
+| 05_funcao_5 | hill | 5.0000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4205 | 1.4366 |
 | 05_funcao_5 | lrs | 0.0500 | 2.0004 | 0.0700 | 0.0700 | 0.0700 | 0.8597 | 2.0004 |
 | 05_funcao_5 | lrs | 0.1000 | 2.0004 | 0.0700 | 0.0700 | 0.0700 | 0.8709 | 2.0004 |
 | 05_funcao_5 | lrs | 0.2000 | 2.0004 | 0.0700 | 0.0700 | 0.0600 | 0.8697 | 2.0004 |
@@ -176,6 +220,12 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 06_funcao_6 | hill | 0.0250 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
 | 06_funcao_6 | hill | 0.0500 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
 | 06_funcao_6 | hill | 0.1000 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | hill | 0.2500 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | hill | 0.5000 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 2.3473 | 4.4621 |
+| 06_funcao_6 | hill | 0.7500 | 6.2524 | 0.0100 | 0.0000 | 0.0000 | 2.9664 | 6.1722 |
+| 06_funcao_6 | hill | 1.0000 | 6.2524 | 0.0400 | 0.0000 | 0.0000 | 3.9910 | 6.2184 |
+| 06_funcao_6 | hill | 2.0000 | 6.2524 | 0.0300 | 0.0000 | 0.0000 | 5.2077 | 6.2158 |
+| 06_funcao_6 | hill | 5.0000 | 6.2524 | 0.0100 | 0.0000 | 0.0000 | 4.3017 | 6.2372 |
 | 06_funcao_6 | lrs | 0.0500 | 6.2524 | 0.0100 | 0.0100 | 0.0000 | 3.1987 | 6.2492 |
 | 06_funcao_6 | lrs | 0.1000 | 6.2524 | 0.0200 | 0.0100 | 0.0000 | 3.3816 | 6.2462 |
 | 06_funcao_6 | lrs | 0.2000 | 6.2524 | 0.0700 | 0.0200 | 0.0000 | 4.3123 | 6.2474 |
@@ -188,25 +238,25 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 
 | problema | metodo | tolerancia | menor_com_sucesso | menor_com_50pct |
 | --- | --- | --- | --- | --- |
-| 01_esfera | hill | 0.1000 | não definida | não definida |
-| 01_esfera | hill | 0.0100 | não definida | não definida |
-| 01_esfera | hill | 0.0010 | não definida | não definida |
+| 01_esfera | hill | 0.1000 | 0.7500 | 0.7500 |
+| 01_esfera | hill | 0.0100 | 0.7500 | 0.7500 |
+| 01_esfera | hill | 0.0010 | 0.7500 | não definida |
 | 01_esfera | lrs | 0.1000 | 0.0500 | 0.2000 |
 | 01_esfera | lrs | 0.0100 | 0.0500 | 0.2000 |
 | 01_esfera | lrs | 0.0010 | 0.0500 | 0.4000 |
-| 02_duas_gaussianas | hill | 0.1000 | não definida | não definida |
-| 02_duas_gaussianas | hill | 0.0100 | não definida | não definida |
-| 02_duas_gaussianas | hill | 0.0010 | não definida | não definida |
+| 02_duas_gaussianas | hill | 0.1000 | 0.7500 | 2.0000 |
+| 02_duas_gaussianas | hill | 0.0100 | 0.7500 | não definida |
+| 02_duas_gaussianas | hill | 0.0010 | 1.0000 | não definida |
 | 02_duas_gaussianas | lrs | 0.1000 | 0.0500 | 0.0500 |
 | 02_duas_gaussianas | lrs | 0.0100 | 0.0500 | 0.0500 |
 | 02_duas_gaussianas | lrs | 0.0010 | 0.0500 | 0.0500 |
-| 03_ackley | hill | 0.1000 | não definida | não definida |
+| 03_ackley | hill | 0.1000 | 1.0000 | não definida |
 | 03_ackley | hill | 0.0100 | não definida | não definida |
 | 03_ackley | hill | 0.0010 | não definida | não definida |
 | 03_ackley | lrs | 0.1000 | 0.4000 | 0.4000 |
 | 03_ackley | lrs | 0.0100 | 0.4000 | não definida |
 | 03_ackley | lrs | 0.0010 | não definida | não definida |
-| 04_rastrigin | hill | 0.1000 | não definida | não definida |
+| 04_rastrigin | hill | 0.1000 | 1.0000 | não definida |
 | 04_rastrigin | hill | 0.0100 | não definida | não definida |
 | 04_rastrigin | hill | 0.0010 | não definida | não definida |
 | 04_rastrigin | lrs | 0.1000 | 0.4000 | não definida |
@@ -218,7 +268,7 @@ Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 
 | 05_funcao_5 | lrs | 0.1000 | 0.0500 | não definida |
 | 05_funcao_5 | lrs | 0.0100 | 0.0500 | não definida |
 | 05_funcao_5 | lrs | 0.0010 | 0.0500 | não definida |
-| 06_funcao_6 | hill | 0.1000 | não definida | não definida |
+| 06_funcao_6 | hill | 0.1000 | 0.7500 | não definida |
 | 06_funcao_6 | hill | 0.0100 | não definida | não definida |
 | 06_funcao_6 | hill | 0.0010 | não definida | não definida |
 | 06_funcao_6 | lrs | 0.1000 | 0.0500 | não definida |
@@ -246,13 +296,24 @@ Foram selecionados 35 pontos por região do CSV, mais a origem. O custo represen
 | 0.0000 | 1791.9919 | 1791.9919 | 500.0000 | 13.6405 |
 | 2.0000 | 1781.1151 | 1762.5340 | 500.0000 | 6.3631 |
 
+### Efeito da rota inicial e do elitismo
+
+30 rodadas por condição, com as mesmas sementes entre condições. O alvo é 1% acima do melhor custo das rodadas piloto independentes. A moda só é informada se uma geração de primeiro alcance se repetir.
+
+| usar_semente | elitismo | rodadas | custo_medio | melhor_custo | custo_final_populacao_medio | sucessos | mediana_geracoes | moda_geracoes | tempo_medio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| False | 0.0000 | 30.0000 | 4449.6175 | 3931.1495 | 4450.9497 | 0.0000 | não definida | não definida | 3.8312 |
+| False | 2.0000 | 30.0000 | 4691.2206 | 4161.3424 | 4691.2206 | 0.0000 | não definida | não definida | 3.8783 |
+| True | 0.0000 | 30.0000 | 1791.9919 | 1791.9919 | 3150.3365 | 0.0000 | não definida | não definida | 4.0471 |
+| True | 2.0000 | 30.0000 | 1779.6930 | 1758.5597 | 1779.6930 | 15.0000 | 193.0000 | não definida | 3.8819 |
+
 ### Limite inferior independente
 
 A 1-tree fornece limite inferior, sem provar que a melhor rota é ótima. O campo `diferenca_relativa_maxima` é um limite superior conservador para a lacuna relativa, não o erro real.
 
 | limite_inferior | melhor_rota | diferenca_relativa_maxima | alvo_certificado | melhor_atinge |
 | --- | --- | --- | --- | --- |
-| 1247.7972 | 1762.5340 | 0.4125 | 1260.2752 | False |
+| 1247.7972 | 1758.5597 | 0.4093 | 1260.2752 | False |
 
 ### Limiar operacional sobre o melhor conhecido
 
@@ -265,10 +326,10 @@ Referência = melhor custo das rodadas piloto; alvo = referência × 1,01. As ro
 
 ## Comparação em 50 dimensões
 
-| metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio |
-| --- | --- | --- | --- | --- | --- |
-| ga_50 | 50.0000 | 279.8686 | 239.2220 | 15050.0000 | 0.4543 |
-| ga_50 | 100.0000 | 182.0359 | 119.8645 | 30100.0000 | 0.9664 |
-| ga_50 | 200.0000 | 140.8123 | 103.2691 | 60200.0000 | 2.1414 |
-| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1298 |
-| lrs_50_mesmo_orcamento | 1.0000 | 458.7424 | 390.9554 | 30100.0000 | 0.4521 |
+| metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio | geracao_5pct_media |
+| --- | --- | --- | --- | --- | --- | --- |
+| ga_50 | 50.0000 | 254.9613 | 181.1447 | 75050.0000 | 2.9023 | 634.0000 |
+| ga_50 | 100.0000 | 175.8013 | 109.7702 | 150100.0000 | 5.6173 | 273.6000 |
+| ga_50 | 200.0000 | 79.4316 | 47.0454 | 300200.0000 | 11.2744 | 619.8000 |
+| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1311 | não definida |
+| lrs_50_mesmo_orcamento | 1.0000 | 443.4334 | 360.5510 | 150100.0000 | 2.4879 | não definida |

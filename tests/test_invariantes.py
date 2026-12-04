@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 from src.funcoes import CONTINUOS, COMPARACAO
 from src.rainhas import aptidao, tempera
-from src.caixeiro import cruzar, mutar, custo, distancia, rota_vizinho_mais_proximo
+from src.caixeiro import cruzar, mutar, custo, distancia, rota_vizinho_mais_proximo, genetico
 from src.limite_caixeiro import limite_1_arvore
 from src.continuo import buscar
 
@@ -24,6 +24,12 @@ class Invariantes(unittest.TestCase):
         self.assertEqual(r.avaliacoes, 30)
         self.assertLessEqual(r.iteracoes, 1000)
 
+    def test_hill_aceita_abertura_experimental_acima_de_01(self):
+        r = buscar(CONTINUOS[0], 'hill', np.random.default_rng(7),
+                   max_iter=10, epsilon=1.)
+        self.assertEqual(r.iteracoes, 10)
+        self.assertLess(r.valor, CONTINUOS[0].avaliar(np.array([-100., -100.])))
+
     def test_rainhas(self):
         self.assertEqual(aptidao(np.array([0,4,7,5,2,6,1,3])), 28)
         self.assertEqual(tempera(np.random.default_rng(42)).aptidao, 28)
@@ -37,6 +43,15 @@ class Invariantes(unittest.TestCase):
         self.assertAlmostEqual(custo(np.array([1,2]), distancia(pontos)), 12.)
         self.assertAlmostEqual(limite_1_arvore(distancia(pontos)), 12.)
         self.assertEqual(set(rota_vizinho_mais_proximo(distancia(pontos))), {1, 2})
+
+    def test_ga_drone_funciona_com_e_sem_rota_inicial(self):
+        pontos = np.array([[0,0,0], [1,0,0], [0,2,0], [0,0,3]], dtype=float)
+        dist = distancia(pontos)
+        for usar_semente in (False, True):
+            r = genetico(dist, np.random.default_rng(9), populacao=8,
+                         max_geracoes=2, usar_semente=usar_semente)
+            self.assertEqual(set(r.rota), {1, 2, 3})
+            self.assertLessEqual(r.custo, r.custo_final_populacao)
 
 
 if __name__ == '__main__':
