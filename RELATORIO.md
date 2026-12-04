@@ -16,7 +16,7 @@ Problemas de otimização procuram valores das variáveis de decisão que minimi
 
 ### 2.1 Ambiente e reprodutibilidade
 
-Todas as implementações são próprias, escritas em Python. NumPy foi usado para vetores, funções matemáticas e geração aleatória; pandas para entrada do CSV e tabulação. Nenhuma biblioteca implementa os métodos de otimização. A semente padrão é 87897. Cada rodada usa um gerador próprio. O código e as instruções de execução estão neste repositório.
+Todas as implementações são próprias, escritas em Python. NumPy foi usado para vetores, funções matemáticas e geração aleatória; pandas para entrada do CSV e tabulação; Matplotlib exclusivamente para produzir os gráficos a partir dos resultados. Nenhuma biblioteca implementa os métodos de otimização. A semente padrão é 87897. Cada rodada usa um gerador próprio. O código e as instruções de execução estão neste repositório.
 
 ### 2.2 Otimização contínua
 
@@ -55,6 +55,28 @@ Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 par
 **Limitação já demonstrada:** para a função esfera, Hill Climbing parte de `(-100,-100)`. Com deslocamento máximo de 0,1 por coordenada e 1000 iterações, cada coordenada pode avançar no máximo 100 unidades, e isso só ocorreria se todos os passos fossem na direção ideal e tivessem magnitude máxima. Na prática, a amostragem aleatória e a rejeição de movimentos ruins tornam impossível esperar convergência à origem com essa configuração. O resultado deve ser relatado como efeito dos parâmetros obrigatórios.
 
 Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε testados entre 0,01 e 0,1 levou Hill Climbing a uma solução com erro até 0,1 nas funções esfera, Ackley e Rastrigin. Para LRS, na tolerância 0,01, σ=0,4 alcançou sucesso de 100% na esfera, 1% em Ackley e 1% em Rastrigin; σ=0,2 alcançou 51% na esfera e nenhum sucesso nas outras duas. Assim, escolher σ apenas pelo primeiro sucesso isolado esconderia a instabilidade do método. Com tolerância mais estrita de 0,001, nenhum σ testado alcançou Ackley ou Rastrigin. As taxas completas para as três tolerâncias estão no arquivo de resultados.
+
+### Visualizações dos resultados
+
+![Distribuição dos valores finais das seis funções contínuas para Hill Climbing, LRS e GRS](graficos/continuos_100_rodadas.png)
+
+**Figura 1.** Distribuição de 100 rodadas por função e método. A caixa resume mediana e quartis; valores extremos foram ocultados no gráfico para facilitar a leitura e permanecem nos CSVs.
+
+![Taxa de sucesso da Busca Local Aleatória em três funções e três tolerâncias](graficos/sensibilidade_lrs.png)
+
+**Figura 2.** O aumento de σ ajuda a explorar a esfera, mas não garante sucesso nas funções multimodais. Cada ponto resume 100 rodadas.
+
+![Custos finais das rotas do drone com e sem elitismo](graficos/caixeiro_elitismo.png)
+
+**Figura 3.** Dez rodadas por condição do drone. Os pontos representam execuções individuais e o traço preto indica a média.
+
+![Valor objetivo e tempo para três tamanhos de população em 50 dimensões](graficos/comparacao_50.png)
+
+**Figura 4.** Na função de 50 dimensões, uma população maior reduziu o valor médio, com aumento do tempo médio. A linha tracejada mostra a LRS como referência.
+
+![Tabuleiro com uma solução válida do problema das oito rainhas](graficos/oito_rainhas.png)
+
+**Figura 5.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
 
 ## 4. Conclusões
 

@@ -1,6 +1,6 @@
 # Busca e otimização meta-heurística — AV3
 
-Projeto em Python para os experimentos do enunciado da disciplina de Inteligência Artificial da UNIFOR. Os métodos de busca, a Têmpera Simulada e os operadores genéticos foram implementados neste repositório. **NumPy** apoia operações numéricas e **pandas** lê os dados e produz tabelas. Não se usa biblioteca com algoritmos de otimização prontos.
+Projeto em Python para os experimentos do enunciado da disciplina de Inteligência Artificial da UNIFOR. Os métodos de busca, a Têmpera Simulada e os operadores genéticos foram implementados neste repositório. **NumPy** apoia operações numéricas, **pandas** lê os dados e produz tabelas, e **Matplotlib** gera os gráficos do relatório. Não se usa biblioteca com algoritmos de otimização prontos.
 
 ## Organização
 
@@ -13,6 +13,7 @@ src/caixeiro.py              GA de permutações para o drone
 src/comparacao.py            GA real com SBX e mutação gaussiana
 src/experimentos.py          execução e exportação dos resultados
 resultados/                 tabelas e dados experimentais versionados
+graficos/                   figuras geradas a partir dos resultados
 ```
 
 ## Instalação e execução
@@ -29,6 +30,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python -m src.sensibilidade
 .venv\Scripts\python -m src.relatorio
 .venv\Scripts\python -m src.consolidar
+.venv\Scripts\python -m src.graficos
 .venv\Scripts\python -m unittest discover -s tests
 ```
 

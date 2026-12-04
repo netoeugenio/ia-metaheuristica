@@ -1,0 +1,147 @@
+"""Gera figuras do relatório a partir dos CSVs, sem recalcular algoritmos."""
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib
+
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+
+def configurar():
+    plt.rcParams.update({
+        'figure.dpi': 130, 'savefig.dpi': 180,
+        'font.size': 10, 'axes.titlesize': 12,
+        'axes.spines.top': False, 'axes.spines.right': False,
+        'grid.alpha': .22,
+    })
+
+
+def salvar(fig, caminho):
+    fig.savefig(caminho, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+
+
+def sensibilidade(dados, destino):
+    df = pd.read_csv(dados/'sensibilidade_resumo.csv')
+    nomes = {'01_esfera': 'Esfera', '03_ackley': 'Ackley',
+             '04_rastrigin': 'Rastrigin'}
+    fig, eixos = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
+    for ax, (codigo, nome) in zip(eixos, nomes.items()):
+        grupo = df[(df.problema == codigo) & (df.metodo == 'lrs')].sort_values('parametro')
+        for tolerancia, estilo in [('0.1', '-o'), ('0.01', '--s'), ('0.001', ':^')]:
+            ax.plot(grupo.parametro, 100*grupo[f'taxa_sucesso_{tolerancia}'],
+                    estilo, linewidth=2, markersize=5, label=f'erro ≤ {tolerancia}')
+        ax.set(title=nome, xlabel='Desvio padrão σ', ylim=(-3, 103))
+        ax.grid(axis='y')
+    eixos[0].set_ylabel('Rodadas bem-sucedidas (%)')
+    eixos[-1].legend(loc='upper right', fontsize=8)
+    fig.suptitle('Busca Local Aleatória: sensibilidade ao parâmetro σ', fontweight='bold')
+    fig.subplots_adjust(bottom=.22, top=.78)
+    fig.text(.5, .03, '100 rodadas por parâmetro; ótimo conhecido = 0', ha='center', fontsize=9)
+    salvar(fig, destino/'sensibilidade_lrs.png')
+
+
+def continuos(dados, destino):
+    df = pd.read_csv(dados/'continuos_rodadas.csv')
+    nomes = ['Esfera (min)', 'Duas gaussianas (max)', 'Ackley (min)',
+             'Rastrigin (min)', 'Função 5 (max)', 'Função 6 (max)']
+    fig, eixos = plt.subplots(2, 3, figsize=(12, 7))
+    for ax, (codigo, grupo), nome in zip(eixos.flat, df.groupby('problema'), nomes):
+        valores = [grupo.loc[grupo.metodo == metodo, 'valor'].to_numpy()
+                   for metodo in ('hill', 'lrs', 'grs')]
+        caixas = ax.boxplot(valores, tick_labels=['Hill', 'LRS', 'GRS'],
+                           patch_artist=True, showfliers=False)
+        for caixa, cor in zip(caixas['boxes'], ('#7799b1', '#5c9d83', '#d18a52')):
+            caixa.set_facecolor(cor)
+        ax.set_title(nome)
+        ax.grid(axis='y')
+        ax.set_ylabel('Valor final da função')
+    fig.suptitle('Distribuição dos resultados: 100 rodadas por método e função',
+                 fontweight='bold')
+    fig.tight_layout(rect=(0, 0, 1, .95))
+    salvar(fig, destino/'continuos_100_rodadas.png')
+
+
+def caixeiro(dados, destino):
+    df = pd.read_csv(dados/'caixeiro_rodadas.csv')
+    referencia = float(pd.read_csv(dados/'caixeiro_aceitabilidade_resumo.csv').referencia.iloc[0])
+    fig, ax = plt.subplots(figsize=(8, 4.3))
+    cores = ['#2f6f9f', '#d57b31']
+    for i, (elitismo, grupo) in enumerate(df.groupby('elitismo')):
+        ax.scatter(np.full(len(grupo), i) + np.linspace(-.13, .13, len(grupo)),
+                   grupo.custo, s=45, color=cores[i], alpha=.85,
+                   label=f'Ne={elitismo}')
+        ax.plot([i-.2, i+.2], [grupo.custo.mean()]*2,
+                color='black', linewidth=2.5)
+    ax.axhline(referencia, color='#4c9c62', linestyle='--',
+               label=f'Melhor piloto: {referencia:.2f}')
+    ax.set(xticks=[0, 1], xticklabels=['Sem elitismo', 'Dois elites'],
+           ylabel='Distância total da rota',
+           title='Caixeiro viajante 3D: custo final em 10 rodadas')
+    ax.grid(axis='y')
+    ax.legend(loc='upper left', bbox_to_anchor=(1.01, 1), fontsize=8)
+    fig.text(.5, -.02, 'Traço preto = média; pontos = rodadas individuais',
+             ha='center', fontsize=9)
+    salvar(fig, destino/'caixeiro_elitismo.png')
+
+
+def comparacao(dados, destino):
+    df = pd.read_csv(dados/'comparacao_50.csv')
+    resumo = df.groupby(['metodo', 'populacao'], as_index=False).agg(
+        valor=('valor', 'mean'), tempo=('segundos', 'mean'))
+    ga = resumo[resumo.metodo == 'ga_50'].sort_values('populacao')
+    lrs = resumo[resumo.metodo == 'lrs_50'].iloc[0]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    x = np.arange(len(ga))
+    axes[0].bar(x, ga.valor, color='#326f9e', width=.6)
+    axes[0].axhline(lrs.valor, color='#c65353', linestyle='--',
+                    label=f'LRS: {lrs.valor:.1f}')
+    axes[0].set(ylabel='Valor médio da função (menor é melhor)',
+                title='Qualidade', xticks=x,
+                xticklabels=[str(int(v)) for v in ga.populacao])
+    axes[0].legend()
+    axes[1].bar(x, ga.tempo, color='#d57b31', width=.6)
+    axes[1].axhline(lrs.tempo, color='#c65353', linestyle='--',
+                    label=f'LRS: {lrs.tempo:.2f} s')
+    axes[1].set(ylabel='Tempo médio (s)', title='Custo computacional',
+                xticks=x, xticklabels=[str(int(v)) for v in ga.populacao])
+    axes[1].legend()
+    for ax in axes:
+        ax.set_xlabel('Tamanho da população do GA')
+        ax.grid(axis='y')
+    fig.suptitle('Otimização em 50 dimensões: qualidade e tempo', fontweight='bold')
+    salvar(fig, destino/'comparacao_50.png')
+
+
+def rainhas(dados, destino):
+    texto = pd.read_csv(dados/'rainhas_primeira.csv').solucao.iloc[0]
+    linhas = np.array([int(v) for v in texto.split()])
+    fig, ax = plt.subplots(figsize=(5, 5))
+    tabuleiro = (np.indices((8, 8)).sum(axis=0) % 2)
+    ax.imshow(tabuleiro, cmap='Blues', vmin=0, vmax=2)
+    for coluna, linha in enumerate(linhas):
+        ax.text(coluna, linha, '♛', ha='center', va='center',
+                fontsize=29, color='#1c2630')
+    ax.set(xticks=range(8), yticks=range(8),
+           xticklabels=range(1, 9), yticklabels=range(1, 9),
+           xlabel='Coluna', ylabel='Linha',
+           title='Uma solução válida: 8 rainhas, zero ataques')
+    ax.tick_params(length=0)
+    salvar(fig, destino/'oito_rainhas.png')
+
+
+def main():
+    raiz = Path(__file__).resolve().parents[1]
+    dados, destino = raiz/'resultados', raiz/'graficos'
+    destino.mkdir(exist_ok=True)
+    configurar()
+    continuos(dados, destino)
+    sensibilidade(dados, destino)
+    caixeiro(dados, destino)
+    comparacao(dados, destino)
+    rainhas(dados, destino)
+
+
+if __name__ == '__main__':
+    main()
