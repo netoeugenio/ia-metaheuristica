@@ -16,9 +16,14 @@ src/sensibilidade.py         varredura de ε e σ nas seis funções
 src/graficos.py              figuras geradas dos CSVs
 src/relatorio.py             tabelas do apêndice
 RELATORIO.md                 relatório com métodos, resultados e conclusões
+RELATORIO.pdf                versão pronta para leitura, com gráficos incorporados
 resultados/                 tabelas e dados experimentais versionados
 graficos/                   figuras geradas a partir dos resultados
 ```
+
+## Como abrir o relatório
+
+Abra `RELATORIO.pdf` para ler ou enviar o relatório com os cinco gráficos incorporados. O PDF funciona mesmo sem extrair o ZIP. Para editar `RELATORIO.md`, extraia o ZIP inteiro, abra a pasta do projeto no VS Code e use **Ctrl+Shift+V** para visualizar a prévia Markdown. As imagens do Markdown usam caminhos relativos à pasta `graficos/`; ao abrir somente o `.md` de dentro do ZIP, elas podem não aparecer. Se os acentos forem exibidos incorretamente, use **Reopen with Encoding → UTF-8** no VS Code.
 
 ## Instalação e execução
 
