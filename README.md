@@ -12,7 +12,7 @@ src/rainhas.py               Têmpera Simulada para 8 rainhas
 src/caixeiro.py              GA de permutações para o drone
 src/comparacao.py            GA real com SBX e mutação gaussiana
 src/experimentos.py          execução e exportação dos resultados
-resultados/                 gerado localmente; não versionado
+resultados/                 tabelas e dados experimentais versionados
 ```
 
 ## Instalação e execução

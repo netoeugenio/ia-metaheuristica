@@ -1,6 +1,6 @@
-# Resultados preliminares — Busca e otimização meta-heurística
+# Resultados experimentais — Busca e otimização meta-heurística
 
-Este arquivo é gerado somente com experimentos executados. Completar as seções de metodologia, discussão, referências e identificação da equipe antes da entrega.
+Tabelas geradas a partir dos CSVs. A metodologia, discussão, referências e identificação da equipe estão em `RELATORIO.md`.
 
 ## Otimização contínua
 

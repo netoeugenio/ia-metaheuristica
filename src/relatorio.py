@@ -14,8 +14,8 @@ def tabela(df, colunas):
 
 
 def gerar(pasta=Path('resultados')):
-    secoes = ['# Resultados preliminares — Busca e otimização meta-heurística',
-              '', 'Este arquivo é gerado somente com experimentos executados. Completar as seções de metodologia, discussão, referências e identificação da equipe antes da entrega.', '']
+    secoes = ['# Resultados experimentais — Busca e otimização meta-heurística',
+              '', 'Tabelas geradas a partir dos CSVs. A metodologia, discussão, referências e identificação da equipe estão em `RELATORIO.md`.', '']
     arquivo = pasta/'continuos_resumo.csv'
     if arquivo.exists():
         df = pd.read_csv(arquivo)
