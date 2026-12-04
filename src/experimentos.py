@@ -80,6 +80,7 @@ def executar_caixeiro(saida, csv, semente, rodadas=10, alvo=None):
 
 def executar_comparacao(saida, semente, rodadas=10):
     linhas = []
+    curvas = []
     for metodo in ('ga_50','lrs_50','lrs_50_mesmo_orcamento'):
         for tamanho in ((50,100,200) if metodo == 'ga_50' else (1,)):
             for rodada in range(rodadas):
@@ -88,6 +89,9 @@ def executar_comparacao(saida, semente, rodadas=10):
                 if metodo == 'ga_50':
                     r = genetico_real(rng, populacao=tamanho)
                     valor, iteracoes, avaliacoes = r.valor, r.geracoes, r.avaliacoes
+                    curvas.extend(dict(populacao=tamanho, rodada=rodada+1,
+                                       geracao=i, valor=v)
+                                  for i, v in enumerate(r.historico))
                 else:
                     igual = metodo == 'lrs_50_mesmo_orcamento'
                     r = buscar(COMPARACAO, 'lrs', rng,
@@ -102,6 +106,7 @@ def executar_comparacao(saida, semente, rodadas=10):
                                    valor=valor, iteracoes=iteracoes,
                                    avaliacoes=avaliacoes, segundos=perf_counter()-inicio))
     pd.DataFrame(linhas).to_csv(saida/'comparacao_50.csv', index=False)
+    pd.DataFrame(curvas).to_csv(saida/'comparacao_50_convergencia.csv', index=False)
 
 
 def main():

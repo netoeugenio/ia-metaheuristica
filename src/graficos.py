@@ -120,6 +120,17 @@ def comparacao(dados, destino):
     fig.suptitle('Otimização em 50 dimensões: qualidade e tempo', fontweight='bold')
     salvar(fig, destino/'comparacao_50.png')
 
+    curvas = pd.read_csv(dados/'comparacao_50_convergencia.csv')
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for tamanho, grupo in curvas.groupby('populacao'):
+        media = grupo.groupby('geracao').valor.mean()
+        ax.plot(media.index, media.values, linewidth=2, label=f'População {tamanho}')
+    ax.set(xlabel='Geração', ylabel='Melhor valor médio acumulado',
+           title='GA em 50 dimensões: evolução do melhor valor')
+    ax.grid(axis='both')
+    ax.legend()
+    salvar(fig, destino/'comparacao_50_convergencia.png')
+
 
 def rainhas(dados, destino):
     texto = pd.read_csv(dados/'rainhas_primeira.csv').solucao.iloc[0]

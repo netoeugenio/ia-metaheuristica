@@ -22,11 +22,11 @@ Todas as implementações são próprias, escritas em Python. NumPy foi usado pa
 
 As seis funções, os domínios e o sentido de otimização constam de `src/funcoes.py`. Hill Climbing parte do limite inferior de cada coordenada e sorteia um vizinho a uma distância de até ε=0,1 por coordenada. LRS parte de um ponto uniforme no domínio e usa perturbação normal com σ=0,2. GRS parte de ponto uniforme e sorteia candidatos uniformemente em toda a caixa. Uma solução só substitui a atual quando melhora estritamente o valor objetivo. Candidatos fora dos limites são rejeitados. Cada algoritmo executa até 1000 iterações, com parada antecipada após 200 tentativas sem melhora. Foram feitas 100 rodadas por combinação de função e algoritmo.
 
-Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas seis funções. Para as funções 1, 3 e 4, o ótimo conhecido é zero; para as funções 2, 5 e 6, foi estimada uma referência independente por malha 2D refinada, sem alegar prova de ótimo global. Sucesso é apresentado em três tolerâncias absolutas: 0,1; 0,01; e 0,001. Um “menor parâmetro” é informado apenas dentro da grade testada, com critérios separados de pelo menos um sucesso e de 50% de sucesso em 100 rodadas. Nenhum slide ou enunciado fixa esses três elementos; portanto, não há um menor valor universal dedutível do material.
+Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida: aumentar artificialmente os intervalos apenas para obter uma moda perderia precisão. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas seis funções. Para as funções 1, 3 e 4, o ótimo conhecido é zero; para as funções 2, 5 e 6, foi estimada uma referência independente por malha 2D refinada, sem alegar prova de ótimo global. Sucesso é apresentado em três tolerâncias absolutas: 0,1; 0,01; e 0,001. Um “menor parâmetro” é informado apenas dentro da grade testada, com critérios separados de pelo menos um sucesso e de 50% de sucesso em 100 rodadas. O enunciado indica ε pequeno, 0,1, para Hill Climbing; a varredura respeita esse limite. Nenhum slide ou enunciado fixa os limiares de precisão e sucesso adotados. A função 5 é implementada com o termo `x1·cos(x1)/20`, conforme a leitura visual da fórmula impressa.
 
 ### 2.3 Oito rainhas
 
-Cada cromossomo contém oito inteiros entre 0 e 7, indicando a linha da rainha em cada coluna. A aptidão é 28 menos o número de pares que se atacam. Uma perturbação muda a linha de uma única rainha. O algoritmo mantém separados o estado corrente e o melhor estado conhecido; movimentos piores podem ser aceitos com probabilidade `exp(Δaptidão/T)`. Usa temperatura inicial 20, fator de resfriamento 0,995 e até 3000 iterações por rodada, com parada imediata ao atingir aptidão 28. Para coletar as 92 soluções distintas, o processo é reiniciado e os vetores únicos são armazenados, registrando rodadas, iterações e tempo.
+Cada cromossomo contém oito inteiros entre 0 e 7, indicando a linha da rainha em cada coluna. A aptidão é 28 menos o número de pares que se atacam; portanto, o problema é de **maximização**, com ótimo 28. Uma perturbação muda a linha de apenas uma rainha, sempre para uma das outras sete linhas da mesma coluna. Isso limita a vizinhança a 56 movimentos imediatos, sem percorrer livremente os `8⁸` estados. O algoritmo mantém separados o estado corrente e o melhor estado conhecido; movimentos piores podem ser aceitos com probabilidade `exp(Δaptidão/T)`. Foi escolhido **resfriamento geométrico**, `T←0,995T`, uma das formas apresentadas nos slides. A temperatura inicial 20 favorece exploração no começo: uma queda de um ponto de aptidão tem probabilidade inicial de aceitação `exp(-1/20)≈0,951`. Cada rodada tem até 3000 iterações e para imediatamente ao atingir aptidão 28. Para coletar as 92 soluções distintas, o processo é reiniciado e os vetores únicos são armazenados, registrando rodadas, iterações e tempo.
 
 ### 2.4 Caixeiro viajante em 3D
 
@@ -48,9 +48,9 @@ Nas 100 rodadas da função esfera, LRS obteve valor médio 268,29 e GRS 45,28; 
 
 Para as 8 rainhas, o primeiro sucesso ocorreu em 2.782 iterações. A busca completa encontrou 92 soluções válidas e distintas em 756 reinícios, 999.010 iterações e 73,82 segundos nesta execução.
 
-No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo observado foi 1.762,53, com elitismo. Isso mostra um ganho modesto nesta configuração, condicionado à semente inicial e ao orçamento de 500 gerações. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**. O limite inferior 1-tree foi 1.247,80. A razão entre a melhor rota piloto e esse limite é 1,413; portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 41,3% acima do ótimo.
+No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo observado foi 1.762,53, com elitismo. Essa diferença é **descritiva apenas para o GA inicializado com uma rota construtiva**; sem uma condição de população inteiramente aleatória, não é possível separar o efeito da semente da generalidade do ganho por elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**. O limite inferior 1-tree foi 1.247,80. A razão entre a melhor rota piloto e esse limite é 1,413; portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 41,3% acima do ótimo.
 
-Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 para populações 50, 100 e 200; os tempos médios desta execução foram 0,48 s, 1,15 s e 2,18 s, com 15.050, 30.100 e 60.200 avaliações, respectivamente. A LRS padrão teve média 476,09 em 0,18 s e usou em média 8.507 avaliações. Com as mesmas 30.100 avaliações do GA de população 100, LRS obteve média 458,74 em 0,52 s. O GA com 200 indivíduos obteve o menor valor médio, mas dobrou o número de avaliações em relação ao de 100 e reduziu o valor em 22,6%. **Entre as três configurações testadas, escolhemos a população 100 como compromisso de custo e qualidade**, sem afirmar que seja ótima para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
+Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 para populações 50, 100 e 200; os tempos médios desta execução foram 0,45 s, 0,97 s e 2,14 s, com 15.050, 30.100 e 60.200 avaliações, respectivamente. A LRS padrão teve média 476,09 em 0,13 s e usou em média 8.507 avaliações. Com as mesmas 30.100 avaliações do GA de população 100, LRS obteve média 458,74 em 0,45 s. O GA com 200 indivíduos obteve o menor valor médio, mas dobrou o número de avaliações em relação ao de 100 e reduziu o valor em 22,6%. A curva média do GA continuou descendo entre as gerações 220 e 300 em todos os três tamanhos; **não há evidência de estagnação completa** nesse intervalo. A população 100 é um compromisso possível quando se valorizam tempo e qualidade, mas não é demonstravelmente a melhor escolha para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
 
 **Limitação já demonstrada:** para a função esfera, Hill Climbing parte de `(-100,-100)`. Com deslocamento máximo de 0,1 por coordenada e 1000 iterações, cada coordenada pode avançar no máximo 100 unidades, e isso só ocorreria se todos os passos fossem na direção ideal e tivessem magnitude máxima. Na prática, a amostragem aleatória e a rejeição de movimentos ruins tornam impossível esperar convergência à origem com essa configuração. O resultado deve ser relatado como efeito dos parâmetros obrigatórios.
 
@@ -74,13 +74,17 @@ Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε test
 
 **Figura 4.** Na função de 50 dimensões, uma população maior reduziu o valor médio, com aumento das avaliações e do tempo médio. As linhas mostram a LRS padrão e a LRS com 30.100 avaliações válidas.
 
+![Curvas de convergência do algoritmo genético em 50 dimensões](graficos/comparacao_50_convergencia.png)
+
+**Figura 5.** Média do melhor valor acumulado em dez rodadas por população ao longo das 300 gerações.
+
 ![Tabuleiro com uma solução válida do problema das oito rainhas](graficos/oito_rainhas.png)
 
-**Figura 5.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
+**Figura 6.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
 
 ## 4. Conclusões
 
-As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, elitismo de dois indivíduos melhorou modestamente o custo médio e o melhor custo observado nesta amostra de dez rodadas por condição. Na comparação de 50 dimensões, a população 100 ofereceu o compromisso de custo e qualidade escolhido entre as três testadas, enquanto a população 200 obteve o menor valor médio. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
+As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema de maximização das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, dois elites reduziram o custo médio observado nesta amostra com rota inicial construtiva; uma conclusão geral sobre o operador exigiria comparar também populações sem essa semente. Na comparação de 50 dimensões, a população 200 obteve o menor valor médio, enquanto a de 100 exigiu metade das avaliações; as curvas ainda melhoravam na geração 300. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
 
 ## Referências
 
@@ -89,12 +93,6 @@ As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação 
 - HELD, Michael; KARP, Richard M. The traveling-salesman problem and minimum spanning trees. *Operations Research*, v. 18, n. 6, p. 1138–1162, 1970. DOI: 10.1287/opre.18.6.1138.
 - SURJANOVIC, Sonja; BINGHAM, Derek. *Rastrigin Function*. Virtual Library of Simulation Experiments, Simon Fraser University. https://www.sfu.ca/~ssurjano/rastr.html. Consulta para o domínio convencional; não determina o domínio da variante do enunciado.
 - HANSEN, Nikolaus et al. *COCO: Performance Assessment*. https://numbbo.github.io/coco-doc/perf-assessment/. Referência metodológica para alvos de precisão e proporção de rodadas bem-sucedidas; os valores de tolerância deste trabalho são escolhas declaradas da equipe.
-
-## Observações sobre as escolhas experimentais
-
-- O dia e o horário de entrega não foram informados neste material e não constam da capa.
-- Se for fornecido um ótimo ou uma tolerância específicos para a rota, o critério operacional de 1% do melhor conhecido pode ser substituído e a análise de gerações repetida.
-- A função 5 foi conferida visualmente no PDF: o primeiro termo é `x1·cos(x1)/20`, com divisão por 20.
 
 ## Apêndice A — Tabelas completas dos experimentos
 
@@ -269,8 +267,8 @@ Referência = melhor custo das rodadas piloto; alvo = referência × 1,01. As ro
 
 | metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio |
 | --- | --- | --- | --- | --- | --- |
-| ga_50 | 50.0000 | 279.8686 | 239.2220 | 15050.0000 | 0.4805 |
-| ga_50 | 100.0000 | 182.0359 | 119.8645 | 30100.0000 | 1.1460 |
-| ga_50 | 200.0000 | 140.8123 | 103.2691 | 60200.0000 | 2.1844 |
-| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1774 |
-| lrs_50_mesmo_orcamento | 1.0000 | 458.7424 | 390.9554 | 30100.0000 | 0.5240 |
+| ga_50 | 50.0000 | 279.8686 | 239.2220 | 15050.0000 | 0.4543 |
+| ga_50 | 100.0000 | 182.0359 | 119.8645 | 30100.0000 | 0.9664 |
+| ga_50 | 200.0000 | 140.8123 | 103.2691 | 60200.0000 | 2.1414 |
+| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1298 |
+| lrs_50_mesmo_orcamento | 1.0000 | 458.7424 | 390.9554 | 30100.0000 | 0.4521 |
