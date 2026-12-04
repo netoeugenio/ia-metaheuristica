@@ -1,4 +1,3 @@
-"""Testes das propriedades que definem as soluções válidas."""
 import unittest
 import numpy as np
 from src.funcoes import CONTINUOS, COMPARACAO

@@ -1,4 +1,3 @@
-"""Limite inferior 1-tree para o TSP simétrico, implementado sem solver."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -6,11 +5,7 @@ from .caixeiro import distancia
 
 
 def limite_1_arvore(dist: np.ndarray, raiz: int = 0) -> float:
-    """MST sem a raiz + duas menores arestas incidentes à raiz.
-
-    Toda rota Hamiltoniana contém uma 1-árvore. Portanto, o custo da
-    menor 1-árvore não excede o custo ótimo da rota.
-    """
+    """Toda rota contém uma 1-árvore; seu menor custo é limite inferior."""
     n = len(dist)
     if n < 3 or dist.shape != (n, n):
         raise ValueError('Esperada matriz quadrada com pelo menos 3 pontos')
@@ -35,7 +30,6 @@ def analisar(saida=Path('resultados'), tolerancia=.01):
     lb = limite_1_arvore(distancia(pontos))
     rotas = pd.read_csv(saida/'caixeiro_rodadas.csv')
     melhor = float(rotas.custo.min())
-    # Se C <= (1+tol)*LB, então C/OPT <= 1+tol, pois LB <= OPT.
     alvo_certificado = (1+tolerancia)*lb
     pd.DataFrame([dict(limite_inferior=lb, melhor_rota=melhor,
                        diferenca_relativa_maxima=(melhor/lb-1),

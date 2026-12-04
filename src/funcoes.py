@@ -1,4 +1,3 @@
-"""Funções objetivo e limites do enunciado."""
 from dataclasses import dataclass
 from collections.abc import Callable
 import numpy as np
@@ -10,7 +9,7 @@ class Problema:
     funcao: Callable[[np.ndarray], float]
     inferior: tuple[float, ...]
     superior: tuple[float, ...]
-    sentido: str  # 'min' ou 'max'
+    sentido: str
     otimo_referencia: float | None = None
 
     def avaliar(self, x: np.ndarray) -> float:
@@ -37,7 +36,7 @@ def rastrigin(x):
 
 
 def funcao_5(x):
-    # Expressão visualmente conferida no PDF: x1*cos(x1)/20 + 2e^[-x1²-(x2-1)²] + .01*x1*x2.
+    # Leitura da função 5 no PDF: x1*cos(x1)/20.
     return x[0] * np.cos(x[0]) / 20 + 2*np.exp(-x[0]**2-(x[1]-1)**2) + .01*x[0]*x[1]
 
 

@@ -1,4 +1,3 @@
-"""GA real com SBX e mutação gaussiana; comparação com LRS."""
 from dataclasses import dataclass
 import numpy as np
 from .funcoes import COMPARACAO

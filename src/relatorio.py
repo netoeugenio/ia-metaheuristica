@@ -1,4 +1,3 @@
-"""Gera um rascunho de resultados a partir dos CSVs, sem inventar medições."""
 from pathlib import Path
 import pandas as pd
 

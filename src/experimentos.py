@@ -12,7 +12,6 @@ from .comparacao import genetico_real
 
 
 def moda_aproximada(valores, casas=2):
-    """Valores contínuos quase nunca se repetem exatamente: agrupa por arredondamento."""
     serie = pd.Series(valores).round(casas)
     contagens = serie.value_counts()
     return float(contagens.index[0]) if contagens.iloc[0] > 1 else float('nan')
@@ -35,7 +34,6 @@ def executar_continuos(saida: Path, rodadas: int, semente: int):
     resumo = df.groupby(['problema','metodo']).agg(media=('valor','mean'),
              desvio=('valor','std'), melhor=('valor','min'),
              iteracoes_medias=('iteracoes','mean'), tempo_total=('segundos','sum')).reset_index()
-    # Melhor de problemas de maximização não é o menor número.
     for p in CONTINUOS:
         idx = resumo.problema == p.nome
         resumo.loc[idx, 'melhor'] = df[df.problema == p.nome].groupby('metodo').valor.agg(

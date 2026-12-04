@@ -1,4 +1,3 @@
-"""Têmpera Simulada para 8 rainhas: uma linha (0..7) por coluna."""
 from dataclasses import dataclass
 import numpy as np
 
@@ -13,7 +12,6 @@ def aptidao(x: np.ndarray) -> int:
 
 
 def vizinho(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Move uma única rainha dentro da própria coluna."""
     y = x.copy()
     coluna = int(rng.integers(8))
     passo = int(rng.integers(1, 8))
@@ -49,7 +47,6 @@ def tempera(rng: np.random.Generator, max_iter: int = 3000,
 
 
 def descobrir_92(rng: np.random.Generator, limite_rodadas: int = 200000):
-    """Reinicia a têmpera até achar 92 vetores distintos; limite evita execução infinita."""
     solucoes: dict[tuple[int, ...], int] = {}
     iteracoes = 0
     for rodada in range(1, limite_rodadas+1):

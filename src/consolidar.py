@@ -1,4 +1,3 @@
-"""Atualiza o apêndice do relatório a partir das tabelas produzidas."""
 from pathlib import Path
 from .relatorio import gerar
 

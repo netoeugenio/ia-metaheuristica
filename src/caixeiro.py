@@ -1,4 +1,3 @@
-"""Algoritmo Genético próprio para rotas 3D sem cidades repetidas."""
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
@@ -32,7 +31,6 @@ def custo(rota: np.ndarray, dist: np.ndarray) -> float:
 
 
 def rota_vizinho_mais_proximo(dist: np.ndarray) -> np.ndarray:
-    """Rota construtiva simples, usada como uma semente da população."""
     restantes = set(range(1, len(dist)))
     rota = []
     atual = 0
@@ -50,7 +48,6 @@ def torneio(pop: list[np.ndarray], custos: np.ndarray, rng: np.random.Generator,
 
 
 def cruzar(pai: np.ndarray, mae: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Preserva trecho entre dois pontos e completa pela ordem do outro pai."""
     a, b = sorted(rng.choice(len(pai)+1, 2, replace=False))
     filho = np.full(len(pai), -1, dtype=int)
     filho[a:b] = pai[a:b]

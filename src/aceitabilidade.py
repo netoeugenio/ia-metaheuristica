@@ -1,4 +1,3 @@
-"""Analisa geração de alcance de um custo aceitável relativo a referência piloto."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -30,8 +29,7 @@ def executar(csv=Path('dados/CaixeiroGruposGA.csv'), saida=Path('resultados'),
     pontos = carregar_pontos(csv, 35, np.random.default_rng(semente))
     dist = distancia(pontos)
     linhas = []
-    # Novas sementes: as rodadas de avaliação não participam da definição
-    # da referência. Reusar as sementes piloto garantiria sucesso circular.
+    # Sementes distintas das usadas para definir a referência.
     for elitismo in (0, 2):
         for rodada in range(rodadas):
             r = genetico(dist, np.random.default_rng(semente+1_000_000+rodada),

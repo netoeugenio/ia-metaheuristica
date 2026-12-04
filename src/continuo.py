@@ -1,4 +1,3 @@
-"""Hill Climbing, LRS e GRS implementados sem bibliotecas de otimização."""
 from dataclasses import dataclass
 import numpy as np
 from .funcoes import Problema
@@ -16,7 +15,6 @@ def buscar(problema: Problema, metodo: str, rng: np.random.Generator,
            max_iter: int = 1000, paciencia: int = 200,
            epsilon: float = 0.1, sigma: float = 0.2,
            max_avaliacoes: int | None = None) -> Resultado:
-    """Executa uma rodada; candidatos fora da caixa são rejeitados."""
     if metodo not in {'hill', 'lrs', 'grs'}:
         raise ValueError('Método desconhecido')
     if not 0 < epsilon <= 0.1 or not 0 < sigma < 1:

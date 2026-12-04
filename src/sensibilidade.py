@@ -1,4 +1,3 @@
-"""Varredura reproduzível de epsilon e sigma para as seis funções."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -7,7 +6,7 @@ from .continuo import buscar
 
 
 def referencia_numerica(indice):
-    """Melhor valor de uma malha 2D refinada; referência, não prova de ótimo."""
+    """Referência numérica, sem prova de ótimo global."""
     problema = CONTINUOS[indice]
     if problema.otimo_referencia is not None:
         return problema.otimo_referencia
@@ -35,7 +34,6 @@ def referencia_numerica(indice):
 
 def executar(saida=Path('resultados'), rodadas=100, semente=87897,
             tolerancias=(.1, .01, .001)):
-    """Relata taxas por precisão; 'menor' só vale para a grade declarada."""
     saida.mkdir(parents=True, exist_ok=True)
     linhas = []
     for pi in range(len(CONTINUOS)):
@@ -72,7 +70,6 @@ def executar(saida=Path('resultados'), rodadas=100, semente=87897,
 
 
 def escrever_menores(resumo, saida=Path('resultados'), tolerancias=(.1, .01, .001)):
-    """Resume taxas já calculadas sem repetir as rodadas de busca."""
     menores = []
     for (problema, metodo), grupo in resumo.groupby(['problema','metodo']):
         for tolerancia in tolerancias:

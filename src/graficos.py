@@ -1,4 +1,3 @@
-"""Gera figuras do relatório a partir dos CSVs, sem recalcular algoritmos."""
 from pathlib import Path
 import numpy as np
 import pandas as pd
