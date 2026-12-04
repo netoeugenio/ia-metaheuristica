@@ -1,2 +1,58 @@
-# ia-metaheuristica
-Implementações em Python de métodos de busca e otimização meta-heurística para o trabalho de IA da UNIFOR.
+# Busca e otimização meta-heurística — AV3
+
+Projeto em Python para os experimentos do enunciado da disciplina de Inteligência Artificial da UNIFOR. Os métodos de busca, a Têmpera Simulada e os operadores genéticos foram implementados neste repositório. **NumPy** apoia operações numéricas e **pandas** lê os dados e produz tabelas. Não se usa biblioteca com algoritmos de otimização prontos.
+
+## Organização
+
+```text
+dados/CaixeiroGruposGA.csv   coordenadas 3D e grupo; grupo 0 é a origem
+src/funcoes.py               funções objetivo, limites e sentido da otimização
+src/continuo.py              Hill Climbing, LRS e GRS
+src/rainhas.py               Têmpera Simulada para 8 rainhas
+src/caixeiro.py              GA de permutações para o drone
+src/comparacao.py            GA real com SBX e mutação gaussiana
+src/experimentos.py          execução e exportação dos resultados
+resultados/                 gerado localmente; não versionado
+```
+
+## Instalação e execução
+
+```powershell
+uv venv --python 3.13 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+.venv\Scripts\python -m src.experimentos continuos --rodadas 100
+.venv\Scripts\python -m src.experimentos rainhas --rainhas-92
+.venv\Scripts\python -m src.experimentos caixeiro --rodadas 10
+.venv\Scripts\python -m src.limite_caixeiro
+.venv\Scripts\python -m src.aceitabilidade
+.venv\Scripts\python -m src.experimentos comparacao --rodadas 10
+.venv\Scripts\python -m src.sensibilidade
+.venv\Scripts\python -m src.relatorio
+.venv\Scripts\python -m src.consolidar
+.venv\Scripts\python -m unittest discover -s tests
+```
+
+`--semente` altera a semente inicial (padrão 87897), `--saida` escolhe a pasta de saída e `--csv` escolhe o arquivo de cidades. `--alvo-caixeiro` habilita parada por custo aceitável **somente quando esse custo tiver sido definido**. A execução completa das 92 soluções pode demorar. A função impõe limite de rodadas para evitar laço infinito e registra quantas soluções foram obtidas.
+
+## Decisões de modelagem
+
+- Na parte contínua, cada combinação de função e método é executada 100 vezes, com até 1000 iterações por rodada e parada após 200 iterações sem melhora. As sementes são independentes e determinísticas.
+- Hill Climbing começa no limite inferior e usa perturbação uniforme por coordenada em `[-ε, ε]`, com ε=0,1. LRS usa ruído normal por coordenada com σ=0,2. GRS sorteia uniformemente no domínio. Candidatos fora da caixa são rejeitados.
+- A moda de resultados reais exatos em geral não existe de modo útil; a tabela usa valores arredondados a duas casas, além de média, desvio, melhor valor, iterações e tempo. A escolha do arredondamento deve ser informada no relatório.
+- A análise de sensibilidade percorre grades explícitas de ε e σ para as funções 1, 3 e 4, cujos ótimos conhecidos são zero. Relata sucesso em três precisões absolutas: 0,1; 0,01; 0,001. O menor parâmetro bem sucedido é relativo à grade, à precisão e à taxa mínima escolhidas, não uma prova matemática de mínimo global.
+- Em 8 rainhas, um vetor com 8 linhas (0 a 7) representa uma rainha por coluna. A aptidão é `28 - pares atacantes`; o ótimo vale 28. Estado corrente e melhor estado são mantidos separadamente.
+- No drone, selecionam-se 35 pontos de cada região (140 ao todo) e a origem é fixa. Cada cromossomo é uma permutação dos índices 1 a 140; a rota sempre começa e termina em 0. A distância é euclidiana em 3D. Uma rota de vizinho mais próximo, implementada no projeto, entra como semente da população; os demais indivíduos são aleatórios. Compara-se elitismo de 0 e 2 indivíduos.
+- Na comparação de 50 dimensões, o GA utiliza SBX com índice de distribuição 1 e mutação gaussiana; tamanhos de população 50, 100 e 200 são comparados com LRS. A função desta seção usa `cos(πx)` conforme impresso no enunciado, diferente da função 4.
+- A seção de 50 dimensões não informa limites para `x`; foi adotada a caixa `[-5,12; 5,12]` por coordenada, a mesma da função 4. Essa hipótese deve ser confirmada antes da entrega.
+
+## Decisões e limites do enunciado
+
+1. A instrução para determinar o menor σ do GRS conflita com sua definição uniforme, que não usa σ. Não foi inventado um σ para GRS.
+2. A fórmula da função 5 foi conferida visualmente na página 4 do enunciado: `x1·cos(x1)/20 + 2·exp(-x1²-(x2-1)²) + 0,01·x1·x2`. O denominador 20 não é um expoente.
+3. A regra de solução aceitável foi localizada na página 87 do PDF dos slides: parar dentro de uma tolerância de um ótimo de referência. Como o ótimo do circuito não foi fornecido, `src/aceitabilidade.py` usa o melhor custo observado em rodadas piloto como referência operacional e tolerância relativa de 1%; as rodadas de avaliação usam outras sementes. Isto mede alcance do melhor valor conhecido, não prova otimalidade global. `src/limite_caixeiro.py` calcula um limite inferior 1-tree independente. `--alvo-caixeiro` permite usar outro limiar confirmado.
+4. O enunciado pede o menor ε e σ que encontram o ótimo, mas não define tolerância numérica para “encontra”. A varredura relata três precisões absolutas declaradas: 0,1; 0,01; e 0,001.
+5. Confirmar o domínio da função de 50 dimensões, omitido no enunciado.
+
+## Entrega
+
+Enviar **código e relatório**. O relatório contém título, resumo, introdução, metodologia, resultados, conclusões e referências. Os exemplos de aula orientam a abordagem, mas não são apresentados como código autoral da equipe.
