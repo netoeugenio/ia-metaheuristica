@@ -5,6 +5,10 @@ import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+from matplotlib.colors import Normalize
+from mpl_toolkits.mplot3d.art3d import Line3DCollection
+from .caixeiro import custo, distancia
 
 
 def configurar():
@@ -132,6 +136,54 @@ def caixeiro_fatorial(dados, destino):
     salvar(fig, destino/'caixeiro_fatorial.png')
 
 
+def trajeto_drone(dados, destino):
+    pontos = pd.read_csv(dados/'pontos_selecionados.csv').to_numpy(float)
+    rotas = pd.concat([pd.read_csv(dados/nome)[['custo','rota']]
+                       for nome in ('caixeiro_rodadas.csv',
+                                    'caixeiro_fatorial_rodadas.csv')], ignore_index=True)
+    melhor = rotas.loc[rotas.custo.idxmin()]
+    rota = np.fromstring(melhor.rota, sep=' ', dtype=int)
+    if sorted(rota) != list(range(1, len(pontos))):
+        raise ValueError('A melhor rota do drone não é uma permutação válida')
+    if not np.isclose(custo(rota, distancia(pontos)), melhor.custo):
+        raise ValueError('O custo da melhor rota não coincide com os pontos')
+    caminho = pontos[np.r_[0, rota, 0]]
+    segmentos = np.stack((caminho[:-1], caminho[1:]), axis=1)
+    ordem = np.arange(len(segmentos))
+    escala = Normalize(vmin=0, vmax=len(segmentos)-1)
+    fig = plt.figure(figsize=(12, 5))
+    ax3d = fig.add_subplot(121, projection='3d')
+    axxy = fig.add_subplot(122)
+    linhas3d = Line3DCollection(segmentos, cmap='viridis', norm=escala,
+                               linewidths=1.25, alpha=.8)
+    linhas3d.set_array(ordem)
+    ax3d.add_collection3d(linhas3d)
+    ax3d.scatter(*pontos[1:].T, color='#666666', s=5, alpha=.45)
+    ax3d.scatter(*pontos[0], color='#c83434', marker='*', s=130,
+                 label='Origem e retorno', depthshade=False)
+    ax3d.auto_scale_xyz(pontos[:,0], pontos[:,1], pontos[:,2])
+    ax3d.set_box_aspect(np.ptp(pontos, axis=0))
+    ax3d.view_init(elev=23, azim=-62)
+    ax3d.set(xlabel='X', ylabel='Y', zlabel='Z', title='Percurso em 3D')
+    ax3d.legend(loc='upper left', fontsize=8)
+    linhasxy = LineCollection(segmentos[:,:,:2], cmap='viridis', norm=escala,
+                             linewidths=1.15, alpha=.8)
+    linhasxy.set_array(ordem)
+    axxy.add_collection(linhasxy)
+    axxy.scatter(pontos[1:,0], pontos[1:,1], color='#666666', s=7, alpha=.45)
+    axxy.scatter(*pontos[0,:2], color='#c83434', marker='*', s=140, zorder=5)
+    axxy.autoscale()
+    axxy.set_aspect('equal', adjustable='box')
+    axxy.set(xlabel='X', ylabel='Y', title='Projeção no plano XY')
+    axxy.grid()
+    fig.colorbar(linhasxy, ax=[ax3d, axxy], fraction=.025, pad=.04,
+                 label='Ordem do trecho no circuito')
+    custo_texto = f'{melhor.custo:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+    fig.suptitle(f'Melhor trajeto observado do drone: custo {custo_texto}',
+                 fontweight='bold')
+    salvar(fig, destino/'caixeiro_trajeto_3d.png')
+
+
 def comparacao(dados, destino):
     df = pd.read_csv(dados/'comparacao_50.csv')
     resumo = df.groupby(['metodo', 'populacao'], as_index=False).agg(
@@ -229,6 +281,7 @@ def main():
     sensibilidade(dados, destino)
     caixeiro(dados, destino)
     caixeiro_fatorial(dados, destino)
+    trajeto_drone(dados, destino)
     comparacao(dados, destino)
     rainhas(dados, destino)
 

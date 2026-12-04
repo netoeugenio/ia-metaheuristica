@@ -19,6 +19,7 @@ RELATORIO.md                 relatório com métodos, resultados e conclusões
 RELATORIO.pdf                versão pronta para leitura, com gráficos incorporados
 resultados/                 tabelas e dados experimentais versionados
 graficos/                   figuras geradas a partir dos resultados
+graficos/caixeiro_trajeto_3d.png  melhor circuito do drone em 3D e projeção XY
 ```
 
 ## Como abrir o relatório
