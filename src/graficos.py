@@ -256,6 +256,16 @@ def comparacao(dados, destino):
 
 
 def rainhas(dados, destino):
+    descobertas = pd.read_csv(dados/'rainhas_92.csv').sort_values('rodada_descoberta')
+    total = int(pd.read_csv(dados/'rainhas_custo.csv').rodadas.iloc[0])
+    acumulado = np.bincount(descobertas.rodada_descoberta.to_numpy(int), minlength=total+1).cumsum()
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.step(np.arange(total+1), acumulado, where='post', color='#326f9e', linewidth=2)
+    ax.set(xlabel='Reinícios da Têmpera Simulada', ylabel='Soluções distintas encontradas',
+           title='Descoberta acumulada das 92 soluções das oito rainhas',
+           xlim=(0,total), ylim=(0,94))
+    ax.grid()
+    salvar(fig, destino/'rainhas_descoberta_92.png')
     texto = pd.read_csv(dados/'rainhas_primeira.csv').solucao.iloc[0]
     linhas = np.array([int(v) for v in texto.split()])
     fig, ax = plt.subplots(figsize=(5, 5))

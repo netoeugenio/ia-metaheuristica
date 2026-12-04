@@ -136,6 +136,10 @@ Para as 8 rainhas, o primeiro sucesso ocorreu em 2.782 iterações. A busca comp
 
 **Figura 4.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
 
+![Descoberta acumulada das 92 soluções das oito rainhas](graficos/rainhas_descoberta_92.png)
+
+**Figura 4a.** Quantidade acumulada de soluções distintas ao longo dos 756 reinícios. Os degraus finais mostram o custo adicional para encontrar as últimas configurações.
+
 ### 3.3 Caixeiro viajante em 3D
 
 No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição com essa rota, o custo médio foi 1.791,99 sem elitismo e 1.778,44 com dois elites. O melhor custo piloto observado foi 1.757,66, com elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.775,24), registrou zero sucessos sem elitismo e cinco com elitismo. Esses cinco ocorreram nas gerações 21, 63, 106, 127 e 354; como não há repetição, a moda de gerações **não é definida nesta amostra**.
