@@ -5,6 +5,7 @@ from src.funcoes import CONTINUOS, COMPARACAO
 from src.rainhas import aptidao, tempera
 from src.caixeiro import cruzar, mutar, custo, distancia, rota_vizinho_mais_proximo
 from src.limite_caixeiro import limite_1_arvore
+from src.continuo import buscar
 
 
 class Invariantes(unittest.TestCase):
@@ -17,6 +18,12 @@ class Invariantes(unittest.TestCase):
         x = np.array([np.pi, 0.])
         esperado = -np.pi/20 + 2*np.exp(-np.pi**2-1)
         self.assertAlmostEqual(CONTINUOS[4].avaliar(x), esperado, places=12)
+
+    def test_orcamento_de_avaliacoes_conta_apenas_pontos_validos(self):
+        r = buscar(CONTINUOS[0], 'lrs', np.random.default_rng(42),
+                   max_iter=1000, paciencia=1001, max_avaliacoes=30)
+        self.assertEqual(r.avaliacoes, 30)
+        self.assertLessEqual(r.iteracoes, 1000)
 
     def test_rainhas(self):
         self.assertEqual(aptidao(np.array([0,4,7,5,2,6,1,3])), 28)

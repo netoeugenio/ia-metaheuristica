@@ -24,21 +24,24 @@ def salvar(fig, caminho):
 
 def sensibilidade(dados, destino):
     df = pd.read_csv(dados/'sensibilidade_resumo.csv')
-    nomes = {'01_esfera': 'Esfera', '03_ackley': 'Ackley',
-             '04_rastrigin': 'Rastrigin'}
-    fig, eixos = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
-    for ax, (codigo, nome) in zip(eixos, nomes.items()):
+    nomes = {'01_esfera': 'Esfera', '02_duas_gaussianas': 'Duas gaussianas',
+             '03_ackley': 'Ackley', '04_rastrigin': 'Rastrigin',
+             '05_funcao_5': 'Função 5', '06_funcao_6': 'Função 6'}
+    fig, eixos = plt.subplots(2, 3, figsize=(13, 7), sharey=True)
+    for ax, (codigo, nome) in zip(eixos.flat, nomes.items()):
         grupo = df[(df.problema == codigo) & (df.metodo == 'lrs')].sort_values('parametro')
         for tolerancia, estilo in [('0.1', '-o'), ('0.01', '--s'), ('0.001', ':^')]:
             ax.plot(grupo.parametro, 100*grupo[f'taxa_sucesso_{tolerancia}'],
                     estilo, linewidth=2, markersize=5, label=f'erro ≤ {tolerancia}')
         ax.set(title=nome, xlabel='Desvio padrão σ', ylim=(-3, 103))
         ax.grid(axis='y')
-    eixos[0].set_ylabel('Rodadas bem-sucedidas (%)')
-    eixos[-1].legend(loc='upper right', fontsize=8)
+    eixos[0, 0].set_ylabel('Rodadas bem-sucedidas (%)')
+    eixos[1, 0].set_ylabel('Rodadas bem-sucedidas (%)')
+    eixos[0, 2].legend(loc='upper right', fontsize=8)
     fig.suptitle('Busca Local Aleatória: sensibilidade ao parâmetro σ', fontweight='bold')
-    fig.subplots_adjust(bottom=.22, top=.78)
-    fig.text(.5, .03, '100 rodadas por parâmetro; ótimo conhecido = 0', ha='center', fontsize=9)
+    fig.subplots_adjust(bottom=.12, top=.88, hspace=.58, wspace=.23)
+    fig.text(.5, .025, '100 rodadas por parâmetro; funções 2, 5 e 6 usam referência numérica de malha',
+             ha='center', fontsize=9)
     salvar(fig, destino/'sensibilidade_lrs.png')
 
 
@@ -92,21 +95,26 @@ def comparacao(dados, destino):
         valor=('valor', 'mean'), tempo=('segundos', 'mean'))
     ga = resumo[resumo.metodo == 'ga_50'].sort_values('populacao')
     lrs = resumo[resumo.metodo == 'lrs_50'].iloc[0]
+    lrs_igual = resumo[resumo.metodo == 'lrs_50_mesmo_orcamento'].iloc[0]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     x = np.arange(len(ga))
     axes[0].bar(x, ga.valor, color='#326f9e', width=.6)
     axes[0].axhline(lrs.valor, color='#c65353', linestyle='--',
-                    label=f'LRS: {lrs.valor:.1f}')
+                    label=f'LRS padrão: {lrs.valor:.1f}')
+    axes[0].axhline(lrs_igual.valor, color='#7f5195', linestyle=':',
+                    label=f'LRS, 30.100 avaliações: {lrs_igual.valor:.1f}')
     axes[0].set(ylabel='Valor médio da função (menor é melhor)',
                 title='Qualidade', xticks=x,
                 xticklabels=[str(int(v)) for v in ga.populacao])
-    axes[0].legend()
+    axes[0].legend(loc='upper right', fontsize=8)
     axes[1].bar(x, ga.tempo, color='#d57b31', width=.6)
     axes[1].axhline(lrs.tempo, color='#c65353', linestyle='--',
-                    label=f'LRS: {lrs.tempo:.2f} s')
+                    label=f'LRS padrão: {lrs.tempo:.2f} s')
+    axes[1].axhline(lrs_igual.tempo, color='#7f5195', linestyle=':',
+                    label=f'LRS, 30.100 avaliações: {lrs_igual.tempo:.2f} s')
     axes[1].set(ylabel='Tempo médio (s)', title='Custo computacional',
                 xticks=x, xticklabels=[str(int(v)) for v in ga.populacao])
-    axes[1].legend()
+    axes[1].legend(loc='upper left', bbox_to_anchor=(1.01, 1), fontsize=8)
     for ax in axes:
         ax.set_xlabel('Tamanho da população do GA')
         ax.grid(axis='y')

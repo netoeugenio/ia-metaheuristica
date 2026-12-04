@@ -82,7 +82,7 @@ def executar_caixeiro(saida, csv, semente, rodadas=10, alvo=None):
 
 def executar_comparacao(saida, semente, rodadas=10):
     linhas = []
-    for metodo in ('ga_50','lrs_50'):
+    for metodo in ('ga_50','lrs_50','lrs_50_mesmo_orcamento'):
         for tamanho in ((50,100,200) if metodo == 'ga_50' else (1,)):
             for rodada in range(rodadas):
                 rng = np.random.default_rng(semente+10000*tamanho+rodada)
@@ -91,8 +91,14 @@ def executar_comparacao(saida, semente, rodadas=10):
                     r = genetico_real(rng, populacao=tamanho)
                     valor, iteracoes, avaliacoes = r.valor, r.geracoes, r.avaliacoes
                 else:
-                    r = buscar(COMPARACAO, 'lrs', rng, max_iter=30000,
-                               paciencia=3000, sigma=.2)
+                    igual = metodo == 'lrs_50_mesmo_orcamento'
+                    r = buscar(COMPARACAO, 'lrs', rng,
+                               max_iter=100000 if igual else 30000,
+                               paciencia=100001 if igual else 3000,
+                               sigma=.2,
+                               max_avaliacoes=30100 if igual else None)
+                    if igual and r.avaliacoes != 30100:
+                        raise RuntimeError('LRS não atingiu o orçamento de 30.100 avaliações')
                     valor, iteracoes, avaliacoes = r.valor, r.iteracoes, r.avaliacoes
                 linhas.append(dict(metodo=metodo, populacao=tamanho, rodada=rodada+1,
                                    valor=valor, iteracoes=iteracoes,

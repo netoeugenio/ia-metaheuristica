@@ -26,8 +26,13 @@ def gerar(pasta=Path('resultados')):
     sens = pasta/'sensibilidade_resumo.csv'
     if sens.exists():
         secoes += ['### Sensibilidade de parâmetros', '',
-                   'Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001 para funções de ótimo conhecido igual a zero.', '',
-                   tabela(pd.read_csv(sens), ['problema','metodo','parametro','taxa_sucesso_0.1','taxa_sucesso_0.01','taxa_sucesso_0.001','media','melhor']), '']
+                   'Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 5 e 6, a referência é o melhor valor de uma malha numérica refinada, não um ótimo provado.', '',
+                   tabela(pd.read_csv(sens), ['problema','metodo','parametro','referencia','taxa_sucesso_0.1','taxa_sucesso_0.01','taxa_sucesso_0.001','media','melhor']), '']
+    menores = pasta/'sensibilidade_menores.csv'
+    if menores.exists():
+        secoes += ['### Menores parâmetros observados na grade', '',
+                   '`menor_com_sucesso` exige pelo menos 1 sucesso em 100; `menor_com_50pct` exige pelo menos 50 sucessos. "Não definida" significa que nenhum parâmetro da grade atendeu ao critério.', '',
+                   tabela(pd.read_csv(menores), ['problema','metodo','tolerancia','menor_com_sucesso','menor_com_50pct']), '']
     if arquivo.exists():
         secoes += ['## Oito rainhas', '', tabela(pd.read_csv(arquivo), ['solucao','aptidao','iteracoes','segundos']), '']
     arquivo = pasta/'rainhas_custo.csv'

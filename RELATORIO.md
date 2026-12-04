@@ -22,7 +22,7 @@ Todas as implementações são próprias, escritas em Python. NumPy foi usado pa
 
 As seis funções, os domínios e o sentido de otimização constam de `src/funcoes.py`. Hill Climbing parte do limite inferior de cada coordenada e sorteia um vizinho a uma distância de até ε=0,1 por coordenada. LRS parte de um ponto uniforme no domínio e usa perturbação normal com σ=0,2. GRS parte de ponto uniforme e sorteia candidatos uniformemente em toda a caixa. Uma solução só substitui a atual quando melhora estritamente o valor objetivo. Candidatos fora dos limites são rejeitados. Cada algoritmo executa até 1000 iterações, com parada antecipada após 200 tentativas sem melhora. Foram feitas 100 rodadas por combinação de função e algoritmo.
 
-Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas funções 1, 3 e 4. Para não depender de uma única precisão arbitrária, sucesso é apresentado em três alvos absolutos de distância ao ótimo conhecido: 0,1; 0,01; e 0,001. Um “menor parâmetro” só pode ser afirmado para uma grade, alvo e taxa mínima de sucesso declarados. Nenhum slide ou enunciado fixa esses três elementos; portanto, não há um menor valor universal dedutível do material.
+Os valores contínuos raramente se repetem exatamente; para o cálculo de moda, o valor final da função foi arredondado a duas casas decimais. Quando nenhum valor arredondado se repete, a moda é registrada como não definida. Média, desvio padrão, melhor valor, iterações e tempo também foram tabulados. A análise de sensibilidade testa grades explícitas de ε e σ nas seis funções. Para as funções 1, 3 e 4, o ótimo conhecido é zero; para as funções 2, 5 e 6, foi estimada uma referência independente por malha 2D refinada, sem alegar prova de ótimo global. Sucesso é apresentado em três tolerâncias absolutas: 0,1; 0,01; e 0,001. Um “menor parâmetro” é informado apenas dentro da grade testada, com critérios separados de pelo menos um sucesso e de 50% de sucesso em 100 rodadas. Nenhum slide ou enunciado fixa esses três elementos; portanto, não há um menor valor universal dedutível do material.
 
 ### 2.3 Oito rainhas
 
@@ -36,7 +36,7 @@ A regra de solução aceitável aparece na página 87 do PDF dos slides: atingir
 
 ### 2.5 Comparação em 50 dimensões
 
-Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100 e 200. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. A qualidade final deve ser interpretada junto com número de avaliações e tempo; uma população maior não é automaticamente melhor quando o custo cresce.
+Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100 e 200. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. Uma segunda configuração de LRS executa exatamente 30.100 avaliações válidas, igual ao GA de população 100 em 300 gerações mais a população inicial. Candidatos fora do domínio não contam como avaliação da função. A qualidade final é interpretada junto com número de avaliações e tempo.
 
 O enunciado não especifica limites das 50 coordenadas. Foi adotado `[-5,12; 5,12]` por coordenada como **convenção experimental**, porque é o domínio dado para a função 4 e o domínio frequentemente usado na função de Rastrigin convencional. A função da seção 2.3, porém, imprime `cos(πxi)`, enquanto a convencional usa `cos(2πxi)`; a literatura não determina o domínio obrigatório para esta variante. O resultado deve ser lido condicionado à caixa declarada.
 
@@ -50,11 +50,11 @@ Para as 8 rainhas, o primeiro sucesso ocorreu em 2.782 iterações. A busca comp
 
 No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo observado foi 1.762,53, com elitismo. Isso mostra um ganho modesto nesta configuração, condicionado à semente inicial e ao orçamento de 500 gerações. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**. O limite inferior 1-tree foi 1.247,80. A razão entre a melhor rota piloto e esse limite é 1,413; portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 41,3% acima do ótimo.
 
-Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 para populações 50, 100 e 200; os tempos médios foram 0,97 s, 2,42 s e 5,33 s. LRS teve média 476,09 em 0,35 s. A população 200 trouxe a melhor qualidade observada, mas com maior tempo e número de avaliações. A escolha do equilíbrio depende do peso dado ao custo computacional.
+Na função de 50 dimensões, as médias do GA foram 279,87, 182,04 e 140,81 para populações 50, 100 e 200; os tempos médios desta execução foram 0,48 s, 1,15 s e 2,18 s, com 15.050, 30.100 e 60.200 avaliações, respectivamente. A LRS padrão teve média 476,09 em 0,18 s e usou em média 8.507 avaliações. Com as mesmas 30.100 avaliações do GA de população 100, LRS obteve média 458,74 em 0,52 s. O GA com 200 indivíduos obteve o menor valor médio, mas dobrou o número de avaliações em relação ao de 100 e reduziu o valor em 22,6%. **Entre as três configurações testadas, escolhemos a população 100 como compromisso de custo e qualidade**, sem afirmar que seja ótima para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
 
 **Limitação já demonstrada:** para a função esfera, Hill Climbing parte de `(-100,-100)`. Com deslocamento máximo de 0,1 por coordenada e 1000 iterações, cada coordenada pode avançar no máximo 100 unidades, e isso só ocorreria se todos os passos fossem na direção ideal e tivessem magnitude máxima. Na prática, a amostragem aleatória e a rejeição de movimentos ruins tornam impossível esperar convergência à origem com essa configuração. O resultado deve ser relatado como efeito dos parâmetros obrigatórios.
 
-Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε testados entre 0,01 e 0,1 levou Hill Climbing a uma solução com erro até 0,1 nas funções esfera, Ackley e Rastrigin. Para LRS, na tolerância 0,01, σ=0,4 alcançou sucesso de 100% na esfera, 1% em Ackley e 1% em Rastrigin; σ=0,2 alcançou 51% na esfera e nenhum sucesso nas outras duas. Assim, escolher σ apenas pelo primeiro sucesso isolado esconderia a instabilidade do método. Com tolerância mais estrita de 0,001, nenhum σ testado alcançou Ackley ou Rastrigin. As taxas completas para as três tolerâncias estão no arquivo de resultados.
+Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε testados entre 0,01 e 0,1 levou Hill Climbing a uma solução com erro até 0,01 em qualquer das seis funções. Para LRS, na tolerância 0,01, o menor σ com ao menos um sucesso foi 0,05 na esfera, nas duas gaussianas e nas funções 5 e 6; foi 0,4 em Ackley e Rastrigin. Exigindo pelo menos 50 sucessos em 100 rodadas, o menor σ foi 0,2 na esfera e 0,05 nas duas gaussianas; nenhuma configuração da grade atingiu esse patamar nas outras quatro funções. Um sucesso isolado não demonstra confiabilidade nem determina um parâmetro mínimo universal. As tabelas do apêndice informam as taxas nas três tolerâncias e distinguem os ótimos conhecidos das referências numéricas estimadas.
 
 ### Visualizações dos resultados
 
@@ -62,9 +62,9 @@ Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε test
 
 **Figura 1.** Distribuição de 100 rodadas por função e método. A caixa resume mediana e quartis; valores extremos foram ocultados no gráfico para facilitar a leitura e permanecem nos CSVs.
 
-![Taxa de sucesso da Busca Local Aleatória em três funções e três tolerâncias](graficos/sensibilidade_lrs.png)
+![Taxa de sucesso da Busca Local Aleatória nas seis funções e três tolerâncias](graficos/sensibilidade_lrs.png)
 
-**Figura 2.** O aumento de σ ajuda a explorar a esfera, mas não garante sucesso nas funções multimodais. Cada ponto resume 100 rodadas.
+**Figura 2.** Taxa de sucesso nas seis funções para diferentes σ e tolerâncias. Cada ponto resume 100 rodadas; nas funções 2, 5 e 6, a referência é uma estimativa numérica independente.
 
 ![Custos finais das rotas do drone com e sem elitismo](graficos/caixeiro_elitismo.png)
 
@@ -72,7 +72,7 @@ Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε test
 
 ![Valor objetivo e tempo para três tamanhos de população em 50 dimensões](graficos/comparacao_50.png)
 
-**Figura 4.** Na função de 50 dimensões, uma população maior reduziu o valor médio, com aumento do tempo médio. A linha tracejada mostra a LRS como referência.
+**Figura 4.** Na função de 50 dimensões, uma população maior reduziu o valor médio, com aumento das avaliações e do tempo médio. As linhas mostram a LRS padrão e a LRS com 30.100 avaliações válidas.
 
 ![Tabuleiro com uma solução válida do problema das oito rainhas](graficos/oito_rainhas.png)
 
@@ -80,7 +80,7 @@ Na varredura de parâmetros (100 rodadas por ponto da grade), nenhum dos ε test
 
 ## 4. Conclusões
 
-As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações. A Têmpera Simulada resolveu o problema das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, elitismo de dois indivíduos melhorou modestamente o custo médio e o melhor custo observado nesta amostra de dez rodadas por condição. Na comparação de 50 dimensões, populações maiores melhoraram o valor médio, com custo crescente de avaliações e tempo. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
+As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, elitismo de dois indivíduos melhorou modestamente o custo médio e o melhor custo observado nesta amostra de dez rodadas por condição. Na comparação de 50 dimensões, a população 100 ofereceu o compromisso de custo e qualidade escolhido entre as três testadas, enquanto a população 200 obteve o menor valor médio. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
 
 ## Referências
 
@@ -125,37 +125,107 @@ Cem rodadas independentes por função e método. A moda foi calculada após arr
 
 ### Sensibilidade de parâmetros
 
-Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001 para funções de ótimo conhecido igual a zero.
+Taxas de sucesso com tolerâncias absolutas 0,1, 0,01 e 0,001. Nas funções 2, 5 e 6, a referência é o melhor valor de uma malha numérica refinada, não um ótimo provado.
 
-| problema | metodo | parametro | taxa_sucesso_0.1 | taxa_sucesso_0.01 | taxa_sucesso_0.001 | media | melhor |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 01_esfera | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 19335.6840 | 19266.7529 |
-| 01_esfera | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 18360.3512 | 18192.6632 |
-| 01_esfera | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 16791.1586 | 16471.2870 |
-| 01_esfera | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 13864.0156 | 13285.9044 |
-| 01_esfera | lrs | 0.0500 | 0.0200 | 0.0200 | 0.0200 | 3820.7142 | 0.0000 |
-| 01_esfera | lrs | 0.1000 | 0.1300 | 0.1300 | 0.1300 | 1967.3122 | 0.0000 |
-| 01_esfera | lrs | 0.2000 | 0.5300 | 0.5100 | 0.4400 | 254.2967 | 0.0000 |
-| 01_esfera | lrs | 0.4000 | 1.0000 | 1.0000 | 0.6400 | 0.0011 | 0.0000 |
-| 01_esfera | lrs | 0.8000 | 1.0000 | 0.9000 | 0.2400 | 0.0039 | 0.0000 |
-| 03_ackley | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 15.9590 | 15.9590 |
-| 03_ackley | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 15.9591 | 15.9590 |
-| 03_ackley | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 15.9593 | 15.9590 |
-| 03_ackley | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 15.9604 | 15.9590 |
-| 03_ackley | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 11.1152 | 2.5799 |
-| 03_ackley | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 11.0702 | 2.5802 |
-| 03_ackley | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 11.0130 | 2.5839 |
-| 03_ackley | lrs | 0.4000 | 0.5300 | 0.0100 | 0.0000 | 0.9166 | 0.0077 |
-| 03_ackley | lrs | 0.8000 | 0.1500 | 0.0000 | 0.0000 | 0.2440 | 0.0113 |
-| 04_rastrigin | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 49.7475 | 49.7474 |
-| 04_rastrigin | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 49.7479 | 49.7474 |
-| 04_rastrigin | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 49.7493 | 49.7475 |
-| 04_rastrigin | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 49.7547 | 49.7475 |
-| 04_rastrigin | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 16.4996 | 0.9953 |
-| 04_rastrigin | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 16.9159 | 0.9987 |
-| 04_rastrigin | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 16.8685 | 0.9955 |
-| 04_rastrigin | lrs | 0.4000 | 0.0600 | 0.0100 | 0.0000 | 4.9762 | 0.0078 |
-| 04_rastrigin | lrs | 0.8000 | 0.1000 | 0.0100 | 0.0000 | 0.9258 | 0.0039 |
+| problema | metodo | parametro | referencia | taxa_sucesso_0.1 | taxa_sucesso_0.01 | taxa_sucesso_0.001 | media | melhor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 01_esfera | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 19335.6840 | 19266.7529 |
+| 01_esfera | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 18360.3512 | 18192.6632 |
+| 01_esfera | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16791.1586 | 16471.2870 |
+| 01_esfera | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 13864.0156 | 13285.9044 |
+| 01_esfera | lrs | 0.0500 | 0.0000 | 0.0200 | 0.0200 | 0.0200 | 3820.7142 | 0.0000 |
+| 01_esfera | lrs | 0.1000 | 0.0000 | 0.1300 | 0.1300 | 0.1300 | 1967.3122 | 0.0000 |
+| 01_esfera | lrs | 0.2000 | 0.0000 | 0.5300 | 0.5100 | 0.4400 | 254.2967 | 0.0000 |
+| 01_esfera | lrs | 0.4000 | 0.0000 | 1.0000 | 1.0000 | 0.6400 | 0.0011 | 0.0000 |
+| 01_esfera | lrs | 0.8000 | 0.0000 | 1.0000 | 0.9000 | 0.2400 | 0.0039 | 0.0000 |
+| 02_duas_gaussianas | hill | 0.0100 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 0.7924 | 0.9537 |
+| 02_duas_gaussianas | hill | 0.0250 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
+| 02_duas_gaussianas | hill | 0.0500 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
+| 02_duas_gaussianas | hill | 0.1000 | 2.0031 | 0.0000 | 0.0000 | 0.0000 | 1.0064 | 1.0064 |
+| 02_duas_gaussianas | lrs | 0.0500 | 2.0031 | 0.7100 | 0.7100 | 0.7100 | 1.7140 | 2.0031 |
+| 02_duas_gaussianas | lrs | 0.1000 | 2.0031 | 0.6900 | 0.6900 | 0.6900 | 1.6940 | 2.0031 |
+| 02_duas_gaussianas | lrs | 0.2000 | 2.0031 | 0.6800 | 0.6800 | 0.6100 | 1.6837 | 2.0031 |
+| 02_duas_gaussianas | lrs | 0.4000 | 2.0031 | 0.6700 | 0.6600 | 0.3100 | 1.6727 | 2.0031 |
+| 02_duas_gaussianas | lrs | 0.8000 | 2.0031 | 0.9700 | 0.7100 | 0.1300 | 1.9658 | 2.0031 |
+| 03_ackley | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9590 | 15.9590 |
+| 03_ackley | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9591 | 15.9590 |
+| 03_ackley | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9593 | 15.9590 |
+| 03_ackley | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 15.9604 | 15.9590 |
+| 03_ackley | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.1152 | 2.5799 |
+| 03_ackley | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.0702 | 2.5802 |
+| 03_ackley | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11.0130 | 2.5839 |
+| 03_ackley | lrs | 0.4000 | 0.0000 | 0.5300 | 0.0100 | 0.0000 | 0.9166 | 0.0077 |
+| 03_ackley | lrs | 0.8000 | 0.0000 | 0.1500 | 0.0000 | 0.0000 | 0.2440 | 0.0113 |
+| 04_rastrigin | hill | 0.0100 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7475 | 49.7474 |
+| 04_rastrigin | hill | 0.0250 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7479 | 49.7474 |
+| 04_rastrigin | hill | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7493 | 49.7475 |
+| 04_rastrigin | hill | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 49.7547 | 49.7475 |
+| 04_rastrigin | lrs | 0.0500 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.4996 | 0.9953 |
+| 04_rastrigin | lrs | 0.1000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.9159 | 0.9987 |
+| 04_rastrigin | lrs | 0.2000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 16.8685 | 0.9955 |
+| 04_rastrigin | lrs | 0.4000 | 0.0000 | 0.0600 | 0.0100 | 0.0000 | 4.9762 | 0.0078 |
+| 04_rastrigin | lrs | 0.8000 | 0.0000 | 0.1000 | 0.0100 | 0.0000 | 0.9258 | 0.0039 |
+| 05_funcao_5 | hill | 0.0100 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4370 | 1.4370 |
+| 05_funcao_5 | hill | 0.0250 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4370 | 1.4370 |
+| 05_funcao_5 | hill | 0.0500 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4369 | 1.4370 |
+| 05_funcao_5 | hill | 0.1000 | 2.0004 | 0.0000 | 0.0000 | 0.0000 | 1.4368 | 1.4370 |
+| 05_funcao_5 | lrs | 0.0500 | 2.0004 | 0.0700 | 0.0700 | 0.0700 | 0.8597 | 2.0004 |
+| 05_funcao_5 | lrs | 0.1000 | 2.0004 | 0.0700 | 0.0700 | 0.0700 | 0.8709 | 2.0004 |
+| 05_funcao_5 | lrs | 0.2000 | 2.0004 | 0.0700 | 0.0700 | 0.0600 | 0.8697 | 2.0004 |
+| 05_funcao_5 | lrs | 0.4000 | 2.0004 | 0.0800 | 0.0800 | 0.0300 | 0.8871 | 2.0003 |
+| 05_funcao_5 | lrs | 0.8000 | 2.0004 | 0.0800 | 0.0700 | 0.0100 | 0.9951 | 1.9999 |
+| 06_funcao_6 | hill | 0.0100 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | hill | 0.0250 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | hill | 0.0500 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | hill | 0.1000 | 6.2524 | 0.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| 06_funcao_6 | lrs | 0.0500 | 6.2524 | 0.0100 | 0.0100 | 0.0000 | 3.1987 | 6.2492 |
+| 06_funcao_6 | lrs | 0.1000 | 6.2524 | 0.0200 | 0.0100 | 0.0000 | 3.3816 | 6.2462 |
+| 06_funcao_6 | lrs | 0.2000 | 6.2524 | 0.0700 | 0.0200 | 0.0000 | 4.3123 | 6.2474 |
+| 06_funcao_6 | lrs | 0.4000 | 6.2524 | 0.1600 | 0.0100 | 0.0000 | 4.9744 | 6.2426 |
+| 06_funcao_6 | lrs | 0.8000 | 6.2524 | 0.0500 | 0.0000 | 0.0000 | 5.3375 | 6.1961 |
+
+### Menores parâmetros observados na grade
+
+`menor_com_sucesso` exige pelo menos 1 sucesso em 100; `menor_com_50pct` exige pelo menos 50 sucessos. "Não definida" significa que nenhum parâmetro da grade atendeu ao critério.
+
+| problema | metodo | tolerancia | menor_com_sucesso | menor_com_50pct |
+| --- | --- | --- | --- | --- |
+| 01_esfera | hill | 0.1000 | não definida | não definida |
+| 01_esfera | hill | 0.0100 | não definida | não definida |
+| 01_esfera | hill | 0.0010 | não definida | não definida |
+| 01_esfera | lrs | 0.1000 | 0.0500 | 0.2000 |
+| 01_esfera | lrs | 0.0100 | 0.0500 | 0.2000 |
+| 01_esfera | lrs | 0.0010 | 0.0500 | 0.4000 |
+| 02_duas_gaussianas | hill | 0.1000 | não definida | não definida |
+| 02_duas_gaussianas | hill | 0.0100 | não definida | não definida |
+| 02_duas_gaussianas | hill | 0.0010 | não definida | não definida |
+| 02_duas_gaussianas | lrs | 0.1000 | 0.0500 | 0.0500 |
+| 02_duas_gaussianas | lrs | 0.0100 | 0.0500 | 0.0500 |
+| 02_duas_gaussianas | lrs | 0.0010 | 0.0500 | 0.0500 |
+| 03_ackley | hill | 0.1000 | não definida | não definida |
+| 03_ackley | hill | 0.0100 | não definida | não definida |
+| 03_ackley | hill | 0.0010 | não definida | não definida |
+| 03_ackley | lrs | 0.1000 | 0.4000 | 0.4000 |
+| 03_ackley | lrs | 0.0100 | 0.4000 | não definida |
+| 03_ackley | lrs | 0.0010 | não definida | não definida |
+| 04_rastrigin | hill | 0.1000 | não definida | não definida |
+| 04_rastrigin | hill | 0.0100 | não definida | não definida |
+| 04_rastrigin | hill | 0.0010 | não definida | não definida |
+| 04_rastrigin | lrs | 0.1000 | 0.4000 | não definida |
+| 04_rastrigin | lrs | 0.0100 | 0.4000 | não definida |
+| 04_rastrigin | lrs | 0.0010 | não definida | não definida |
+| 05_funcao_5 | hill | 0.1000 | não definida | não definida |
+| 05_funcao_5 | hill | 0.0100 | não definida | não definida |
+| 05_funcao_5 | hill | 0.0010 | não definida | não definida |
+| 05_funcao_5 | lrs | 0.1000 | 0.0500 | não definida |
+| 05_funcao_5 | lrs | 0.0100 | 0.0500 | não definida |
+| 05_funcao_5 | lrs | 0.0010 | 0.0500 | não definida |
+| 06_funcao_6 | hill | 0.1000 | não definida | não definida |
+| 06_funcao_6 | hill | 0.0100 | não definida | não definida |
+| 06_funcao_6 | hill | 0.0010 | não definida | não definida |
+| 06_funcao_6 | lrs | 0.1000 | 0.0500 | não definida |
+| 06_funcao_6 | lrs | 0.0100 | 0.0500 | não definida |
+| 06_funcao_6 | lrs | 0.0010 | não definida | não definida |
 
 ## Oito rainhas
 
@@ -199,7 +269,8 @@ Referência = melhor custo das rodadas piloto; alvo = referência × 1,01. As ro
 
 | metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio |
 | --- | --- | --- | --- | --- | --- |
-| ga_50 | 50.0000 | 279.8686 | 239.2220 | 15050.0000 | 0.9748 |
-| ga_50 | 100.0000 | 182.0359 | 119.8645 | 30100.0000 | 2.4242 |
-| ga_50 | 200.0000 | 140.8123 | 103.2691 | 60200.0000 | 5.3313 |
-| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.3527 |
+| ga_50 | 50.0000 | 279.8686 | 239.2220 | 15050.0000 | 0.4805 |
+| ga_50 | 100.0000 | 182.0359 | 119.8645 | 30100.0000 | 1.1460 |
+| ga_50 | 200.0000 | 140.8123 | 103.2691 | 60200.0000 | 2.1844 |
+| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1774 |
+| lrs_50_mesmo_orcamento | 1.0000 | 458.7424 | 390.9554 | 30100.0000 | 0.5240 |
