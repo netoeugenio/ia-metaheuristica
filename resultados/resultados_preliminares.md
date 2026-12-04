@@ -185,8 +185,8 @@ Foram selecionados 35 pontos por região do CSV, mais a origem. O custo represen
 
 | elitismo | custo_medio | melhor_custo | geracoes_medias | tempo_medio |
 | --- | --- | --- | --- | --- |
-| 0.0000 | 1791.9919 | 1791.9919 | 500.0000 | 13.6405 |
-| 2.0000 | 1781.1151 | 1762.5340 | 500.0000 | 6.3631 |
+| 0.0000 | 1791.9919 | 1791.9919 | 500.0000 | 3.3368 |
+| 2.0000 | 1778.4364 | 1757.6643 | 500.0000 | 3.3521 |
 
 ### Efeito da rota inicial e do elitismo
 
@@ -194,10 +194,10 @@ Foram selecionados 35 pontos por região do CSV, mais a origem. O custo represen
 
 | usar_semente | elitismo | rodadas | custo_medio | melhor_custo | custo_final_populacao_medio | sucessos | mediana_geracoes | moda_geracoes | tempo_medio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| False | 0.0000 | 30.0000 | 4449.6175 | 3931.1495 | 4450.9497 | 0.0000 | não definida | não definida | 3.8312 |
-| False | 2.0000 | 30.0000 | 4691.2206 | 4161.3424 | 4691.2206 | 0.0000 | não definida | não definida | 3.8783 |
-| True | 0.0000 | 30.0000 | 1791.9919 | 1791.9919 | 3150.3365 | 0.0000 | não definida | não definida | 4.0471 |
-| True | 2.0000 | 30.0000 | 1779.6930 | 1758.5597 | 1779.6930 | 15.0000 | 193.0000 | não definida | 3.8819 |
+| False | 0.0000 | 30.0000 | 4594.2904 | 4034.0831 | 4598.9668 | 0.0000 | não definida | não definida | 3.1352 |
+| False | 2.0000 | 30.0000 | 4608.5636 | 3973.4051 | 4608.5636 | 0.0000 | não definida | não definida | 3.1015 |
+| True | 0.0000 | 30.0000 | 1791.9919 | 1791.9919 | 3240.4818 | 0.0000 | não definida | não definida | 3.1722 |
+| True | 2.0000 | 30.0000 | 1778.2266 | 1745.5672 | 1778.2266 | 14.0000 | 189.0000 | não definida | 3.0814 |
 
 ### Limite inferior independente
 
@@ -205,7 +205,7 @@ A 1-tree fornece limite inferior, sem provar que a melhor rota é ótima. O camp
 
 | limite_inferior | melhor_rota | diferenca_relativa_maxima | alvo_certificado | melhor_atinge |
 | --- | --- | --- | --- | --- |
-| 1247.7972 | 1758.5597 | 0.4093 | 1260.2752 | False |
+| 1247.7972 | 1745.5672 | 0.3989 | 1260.2752 | False |
 
 ### Limiar operacional sobre o melhor conhecido
 
@@ -213,15 +213,28 @@ Referência = melhor custo das rodadas piloto; alvo = referência × 1,01. As ro
 
 | elitismo | referencia | erro_relativo | alvo | sucessos | rodadas | moda_geracoes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.0000 | 1762.5340 | 0.0100 | 1780.1593 | 0.0000 | 10.0000 | não definida |
-| 2.0000 | 1762.5340 | 0.0100 | 1780.1593 | 3.0000 | 10.0000 | não definida |
+| 0.0000 | 1757.6643 | 0.0100 | 1775.2409 | 0.0000 | 10.0000 | não definida |
+| 2.0000 | 1757.6643 | 0.0100 | 1775.2409 | 5.0000 | 10.0000 | não definida |
 
 ## Comparação em 50 dimensões
 
 | metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio | geracao_5pct_media |
 | --- | --- | --- | --- | --- | --- | --- |
-| ga_50 | 50.0000 | 254.9613 | 181.1447 | 75050.0000 | 2.9023 | 634.0000 |
-| ga_50 | 100.0000 | 175.8013 | 109.7702 | 150100.0000 | 5.6173 | 273.6000 |
-| ga_50 | 200.0000 | 79.4316 | 47.0454 | 300200.0000 | 11.2744 | 619.8000 |
-| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1311 | não definida |
-| lrs_50_mesmo_orcamento | 1.0000 | 443.4334 | 360.5510 | 150100.0000 | 2.4879 | não definida |
+| ga_50 | 50.0000 | 254.9613 | 181.1447 | 75050.0000 | 2.7111 | 634.0000 |
+| ga_50 | 100.0000 | 175.8013 | 109.7702 | 150100.0000 | 5.5539 | 273.6000 |
+| ga_50 | 200.0000 | 79.4316 | 47.0454 | 300200.0000 | 11.1458 | 619.8000 |
+| ga_50 | 400.0000 | 42.5026 | 25.1412 | 600400.0000 | 21.8973 | 1439.2000 |
+| ga_50 | 800.0000 | 190.2268 | 150.7695 | 1200800.0000 | 47.2020 | 1300.4000 |
+| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1276 | não definida |
+| lrs_50_mesmo_orcamento | 1.0000 | 443.4334 | 360.5510 | 150100.0000 | 2.2984 | não definida |
+
+### Ganho por ampliação da população
+
+Valores positivos indicam redução do custo médio; `reducao_relativa` é uma fração (0,31 = 31%). A coluna por 100 mil avaliações permite comparar o ganho marginal entre incrementos de tamanhos diferentes.
+
+| de_populacao | para_populacao | reducao_valor | reducao_relativa | avaliacoes_extras | ganho_por_100mil_avaliacoes | segundos_extras |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50.0000 | 100.0000 | 79.1600 | 0.3105 | 75050.0000 | 105.4763 | 2.8427 |
+| 100.0000 | 200.0000 | 96.3697 | 0.5482 | 150100.0000 | 64.2037 | 5.5920 |
+| 200.0000 | 400.0000 | 36.9290 | 0.4649 | 300200.0000 | 12.3015 | 10.7514 |
+| 400.0000 | 800.0000 | -147.7242 | -3.4757 | 600400.0000 | -24.6043 | 25.3047 |

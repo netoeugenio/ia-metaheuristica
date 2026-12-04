@@ -77,6 +77,27 @@ def gerar(pasta=Path('resultados')):
                          geracao_5pct_media=('geracao_5pct','mean')),
                          ['metodo','populacao','valor_medio','melhor_valor','avaliacoes_medias',
                           'tempo_medio','geracao_5pct_media']), '']
+        ga = df[df.metodo == 'ga_50'].groupby('populacao', as_index=False).agg(
+            valor=('valor','mean'), avaliacoes=('avaliacoes','mean'),
+            segundos=('segundos','mean')).sort_values('populacao')
+        incrementos = []
+        for i in range(1, len(ga)):
+            anterior, atual = ga.iloc[i-1], ga.iloc[i]
+            ganho = anterior.valor-atual.valor
+            extra = atual.avaliacoes-anterior.avaliacoes
+            incrementos.append(dict(de_populacao=int(anterior.populacao),
+                                    para_populacao=int(atual.populacao),
+                                    reducao_valor=ganho,
+                                    reducao_relativa=ganho/anterior.valor,
+                                    avaliacoes_extras=extra,
+                                    ganho_por_100mil_avaliacoes=ganho/extra*100000,
+                                    segundos_extras=atual.segundos-anterior.segundos))
+        secoes += ['### Ganho por ampliação da população', '',
+                   'Valores positivos indicam redução do custo médio; `reducao_relativa` é uma fração (0,31 = 31%). A coluna por 100 mil avaliações permite comparar o ganho marginal entre incrementos de tamanhos diferentes.', '',
+                   tabela(pd.DataFrame(incrementos),
+                          ['de_populacao','para_populacao','reducao_valor',
+                           'reducao_relativa','avaliacoes_extras',
+                           'ganho_por_100mil_avaliacoes','segundos_extras']), '']
     (pasta/'resultados_preliminares.md').write_text('\n'.join(secoes), encoding='utf-8')
 
 

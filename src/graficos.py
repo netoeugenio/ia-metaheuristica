@@ -135,7 +135,7 @@ def caixeiro_fatorial(dados, destino):
 def comparacao(dados, destino):
     df = pd.read_csv(dados/'comparacao_50.csv')
     resumo = df.groupby(['metodo', 'populacao'], as_index=False).agg(
-        valor=('valor', 'mean'), tempo=('segundos', 'mean'),
+        valor=('valor', 'mean'), desvio=('valor', 'std'), tempo=('segundos', 'mean'),
         avaliacoes=('avaliacoes', 'mean'))
     ga = resumo[resumo.metodo == 'ga_50'].sort_values('populacao')
     lrs = resumo[resumo.metodo == 'lrs_50'].iloc[0]
@@ -165,6 +165,31 @@ def comparacao(dados, destino):
         ax.grid(axis='y')
     fig.suptitle('Otimização em 50 dimensões: qualidade e tempo', fontweight='bold')
     salvar(fig, destino/'comparacao_50.png')
+
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    avaliacoes = ga.avaliacoes.to_numpy()
+    valores = ga.valor.to_numpy()
+    axes[0].errorbar(avaliacoes/1000, valores, yerr=ga.desvio.to_numpy(),
+                     marker='o', capsize=4, linewidth=2, color='#326f9e')
+    for tamanho, n, valor in zip(ga.populacao, avaliacoes, valores):
+        axes[0].annotate(f'N={int(tamanho)}', (n/1000, valor),
+                         xytext=((-43, 7) if tamanho == ga.populacao.max() else (4, 7)),
+                         textcoords='offset points', fontsize=8)
+    axes[0].set(xlabel='Avaliações da função (milhares)',
+                ylabel='Valor final médio ± desvio padrão',
+                title='Qualidade por orçamento')
+    ganho = (valores[:-1]-valores[1:]) / (avaliacoes[1:]-avaliacoes[:-1]) * 100000
+    axes[1].bar(range(len(ganho)), ganho, color='#d57b31')
+    axes[1].set(xticks=range(len(ganho)),
+                xticklabels=[f'{int(a)}→{int(b)}' for a, b in
+                             zip(ga.populacao.iloc[:-1], ga.populacao.iloc[1:])],
+                xlabel='Aumento da população',
+                ylabel='Redução do valor por 100 mil avaliações extras',
+                title='Ganho marginal')
+    for ax in axes:
+        ax.grid(axis='y')
+    fig.suptitle('GA em 50 dimensões: custo e ganho marginal', fontweight='bold')
+    salvar(fig, destino/'comparacao_50_eficiencia.png')
 
     curvas = pd.read_csv(dados/'comparacao_50_convergencia.csv')
     fig, ax = plt.subplots(figsize=(8, 4.5))

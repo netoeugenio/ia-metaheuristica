@@ -37,8 +37,12 @@ class Invariantes(unittest.TestCase):
     def test_rota_sem_repeticoes_e_circuito_fechado(self):
         rng = np.random.default_rng(17)
         pai, mae = np.arange(1, 11), np.arange(10, 0, -1)
-        filho = mutar(cruzar(pai, mae, rng), rng, prob=1.)
-        self.assertEqual(set(filho), set(pai))
+        filhos = cruzar(pai, mae, rng)
+        self.assertEqual(len(filhos), 2)
+        self.assertFalse(np.array_equal(*filhos))
+        for filho in filhos:
+            self.assertEqual(set(filho), set(pai))
+            self.assertEqual(set(mutar(filho, rng, prob=1.)), set(pai))
         pontos = np.array([[0,0,0], [3,0,0], [3,4,0]], dtype=float)
         self.assertAlmostEqual(custo(np.array([1,2]), distancia(pontos)), 12.)
         self.assertAlmostEqual(limite_1_arvore(distancia(pontos)), 12.)

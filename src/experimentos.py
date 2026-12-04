@@ -122,7 +122,7 @@ def executar_comparacao(saida, semente, rodadas=10):
     linhas = []
     curvas = []
     for metodo in ('ga_50','lrs_50','lrs_50_mesmo_orcamento'):
-        for tamanho in ((50,100,200) if metodo == 'ga_50' else (1,)):
+        for tamanho in ((50,100,200,400,800) if metodo == 'ga_50' else (1,)):
             for rodada in range(rodadas):
                 rng = np.random.default_rng(semente+10000*tamanho+rodada)
                 inicio = perf_counter()
@@ -155,6 +155,11 @@ def executar_comparacao(saida, semente, rodadas=10):
                                    valor=valor, iteracoes=iteracoes,
                                    avaliacoes=avaliacoes, geracao_5pct=geracao_5pct,
                                    segundos=perf_counter()-inicio))
+                print(f'50D: {metodo}, população={tamanho}, rodada={rodada+1}/{rodadas}',
+                      flush=True)
+            pd.DataFrame(linhas).to_csv(saida/'comparacao_50.csv', index=False)
+            if curvas:
+                pd.DataFrame(curvas).to_csv(saida/'comparacao_50_convergencia.csv', index=False)
     pd.DataFrame(linhas).to_csv(saida/'comparacao_50.csv', index=False)
     pd.DataFrame(curvas).to_csv(saida/'comparacao_50_convergencia.csv', index=False)
 

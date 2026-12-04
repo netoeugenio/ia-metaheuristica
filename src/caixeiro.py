@@ -47,15 +47,18 @@ def torneio(pop: list[np.ndarray], custos: np.ndarray, rng: np.random.Generator,
     return pop[idx[np.argmin(custos[idx])]]
 
 
-def cruzar(pai: np.ndarray, mae: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+def cruzar(pai: np.ndarray, mae: np.ndarray,
+           rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     a, b = sorted(rng.choice(len(pai)+1, 2, replace=False))
-    filho = np.full(len(pai), -1, dtype=int)
-    filho[a:b] = pai[a:b]
-    usados = set(map(int, filho[a:b]))
-    restantes = (int(g) for g in mae if int(g) not in usados)
-    for i in list(range(0, a)) + list(range(b, len(pai))):
-        filho[i] = next(restantes)
-    return filho
+    def completar(origem, complemento):
+        filho = np.full(len(origem), -1, dtype=int)
+        filho[a:b] = origem[a:b]
+        usados = set(map(int, filho[a:b]))
+        restantes = (int(g) for g in complemento if int(g) not in usados)
+        for i in list(range(0, a)) + list(range(b, len(origem))):
+            filho[i] = next(restantes)
+        return filho
+    return completar(pai, mae), completar(mae, pai)
 
 
 def mutar(rota: np.ndarray, rng: np.random.Generator, prob: float = .01) -> np.ndarray:
@@ -99,6 +102,9 @@ def genetico(dist: np.ndarray, rng: np.random.Generator, populacao: int = 100,
         while len(filhos) < populacao:
             pai = torneio(pop, custos, rng)
             mae = torneio(pop, custos, rng)
-            filhos.append(mutar(cruzar(pai, mae, rng), rng))
+            for filho in cruzar(pai, mae, rng):
+                filhos.append(mutar(filho, rng))
+                if len(filhos) == populacao:
+                    break
         pop = filhos
     raise AssertionError('Inalcançável')

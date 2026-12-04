@@ -6,7 +6,7 @@
 
 ## Resumo
 
-Este trabalho implementa métodos de busca local, busca aleatória e computação evolutiva para problemas contínuos e combinatórios. Foram programados Hill Climbing, Busca Local Aleatória, Busca Global Aleatória, Têmpera Simulada e dois algoritmos genéticos. Em 1.800 rodadas contínuas, a configuração ε=0,1 de Hill Climbing revelou forte dependência do ponto inicial e do passo; uma varredura suplementar encontrou sucesso na esfera com ε=0,75. A Têmpera Simulada encontrou as 92 soluções distintas das 8 rainhas em 756 reinícios. No problema do drone, um experimento adicional de 120 rodadas separou os efeitos de inserir uma rota construtiva e preservar dois elites. A rota inicial teve efeito dominante nesta configuração; o elitismo beneficiou a condição com essa rota, mas não a condição de população inteiramente aleatória. Na função de 50 dimensões, populações maiores reduziram o custo médio, com maior tempo e número de avaliações. Um limite inferior independente mostra que os resultados do drone não certificam proximidade do ótimo global.
+Este trabalho implementa métodos de busca local, busca aleatória e computação evolutiva para problemas contínuos e combinatórios. Foram programados Hill Climbing, Busca Local Aleatória, Busca Global Aleatória, Têmpera Simulada e dois algoritmos genéticos. Em 1.800 rodadas contínuas, a configuração ε=0,1 de Hill Climbing revelou forte dependência do ponto inicial e do passo; uma varredura suplementar encontrou sucesso na esfera com ε=0,75. A Têmpera Simulada encontrou as 92 soluções distintas das 8 rainhas em 756 reinícios. No problema do drone, um experimento adicional de 120 rodadas separou os efeitos de inserir uma rota construtiva e preservar dois elites; o cruzamento gerou dois filhos por par. A rota inicial teve efeito dominante nesta configuração; o elitismo beneficiou a condição com essa rota, mas não a condição de população inteiramente aleatória. Na função de 50 dimensões, a população 400 obteve o menor custo médio entre cinco tamanhos testados; a de 800 foi inferior apesar de usar o dobro de avaliações. Um limite inferior independente mostra que os resultados do drone não certificam proximidade do ótimo global.
 
 ## 1. Introdução
 
@@ -30,13 +30,13 @@ Cada cromossomo contém oito inteiros entre 0 e 7, indicando a linha da rainha e
 
 ### 2.4 Caixeiro viajante em 3D
 
-O CSV contém quatro grupos de 40 pontos e a origem. Foram escolhidos aleatoriamente 35 pontos de cada grupo. A origem é mantida fixa como índice 0, e cada indivíduo é uma permutação dos demais índices. A função custo soma distâncias euclidianas entre pontos consecutivos, incluindo o retorno à origem. Uma rota é construída pelo método do vizinho mais próximo, implementado neste projeto, e usada como um indivíduo inicial na configuração original; os outros 99 são permutações aleatórias. A seleção é por torneio de três. O cruzamento preserva um trecho entre dois pontos e preenche o restante pela ordem do outro pai, sem duplicações. A mutação troca dois genes com probabilidade de 1%. A população tem 100 indivíduos e é executada por até 500 gerações. Um experimento fatorial suplementar compara populações com e sem rota inicial e `Ne=0` ou `Ne=2`, com 30 rodadas por condição e as mesmas sementes entre condições. São registrados tanto o melhor custo da execução quanto o melhor custo da população final, para distinguir a memória externa da preservação interna de indivíduos.
+O CSV contém quatro grupos de 40 pontos e a origem. Foram escolhidos aleatoriamente 35 pontos de cada grupo. A origem é mantida fixa como índice 0, e cada indivíduo é uma permutação dos demais índices. A função custo soma distâncias euclidianas entre pontos consecutivos, incluindo o retorno à origem. Uma rota é construída pelo método do vizinho mais próximo, implementado neste projeto, e usada como um indivíduo inicial na configuração original; os outros 99 são permutações aleatórias. A seleção é por torneio de três. O cruzamento escolhe dois pontos e gera dois filhos: cada um preserva o trecho de um dos pais e completa o restante pela ordem do outro, sem duplicações. A mutação troca dois genes com probabilidade de 1% por filho. A população tem 100 indivíduos e é executada por até 500 gerações. Um experimento fatorial suplementar compara populações com e sem rota inicial e `Ne=0` ou `Ne=2`, com 30 rodadas por condição e as mesmas sementes entre condições. São registrados tanto o melhor custo da execução quanto o melhor custo da população final, para distinguir a memória externa da preservação interna de indivíduos.
 
 A regra de solução aceitável aparece na página 87 do PDF dos slides: atingir uma tolerância em relação a um ótimo de referência. A expressão impressa, `Ψ(xi) ≤ |Ψ(x*) − ε|`, não é adequada, literalmente, para tolerância positiva de um custo a minimizar: se `Ψ(x*)` for o mínimo, reduzir o limiar abaixo dele pode impossibilitar a parada. A interpretação operacional matematicamente consistente é `custo(xi) ≤ custo_referência + ε`, ou `≤ (1+δ)·custo_referência` para tolerância relativa δ. Como o ótimo global do circuito não é fornecido, as rodadas piloto definem o menor custo observado como *melhor conhecido*. δ=1% mede proximidade **apenas desse valor observado**, e as rodadas de avaliação usam sementes distintas das rodadas piloto. Um limite inferior independente, calculado por árvore geradora mínima dos pontos exceto a origem mais as duas menores arestas incidentes à origem (1-tree), ajuda a avaliar o que é demonstrável sobre o ótimo. Esse limite não é um método de otimização pronto nem substitui o GA.
 
 ### 2.5 Comparação em 50 dimensões
 
-Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100 e 200, com até 1500 gerações e parada após 250 gerações sem melhora. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. Uma segunda configuração de LRS usa em cada rodada exatamente o mesmo número de avaliações válidas do GA de população 100 correspondente; candidatos fora do domínio não contam como avaliação da função. Como medida descritiva de aproximação ao resultado final observado, registra-se a primeira geração em que o melhor valor chega a 5% do valor final da própria rodada. Isso não certifica convergência matemática. A qualidade final é interpretada junto com número de avaliações e tempo.
+Foi implementado um GA com indivíduos reais de 50 genes, seleção por torneio, cruzamento SBX com índice de distribuição 1, mutação gaussiana e elitismo. Foram preparados tamanhos de população de 50, 100, 200, 400 e 800, com até 1500 gerações e parada após 250 gerações sem melhora. A comparação usa LRS como método de solução única, com mais avaliações permitidas que na seção 2.2. Uma segunda configuração de LRS usa em cada rodada exatamente o mesmo número de avaliações válidas do GA de população 100 correspondente; candidatos fora do domínio não contam como avaliação da função. Como medida descritiva de aproximação ao resultado final observado, registra-se a primeira geração em que o melhor valor chega a 5% do valor final da própria rodada. Isso não certifica convergência matemática. A qualidade final é interpretada junto com número de avaliações e tempo.
 
 O enunciado não especifica limites das 50 coordenadas. Foi adotado `[-5,12; 5,12]` por coordenada como **convenção experimental**, porque é o domínio dado para a função 4 e o domínio frequentemente usado na função de Rastrigin convencional. A função da seção 2.3, porém, imprime `cos(πxi)`, enquanto a convencional usa `cos(2πxi)`; a literatura não determina o domínio obrigatório para esta variante. O resultado deve ser lido condicionado à caixa declarada.
 
@@ -48,13 +48,17 @@ Nas 100 rodadas da função esfera, LRS obteve valor médio 268,29 e GRS 45,28; 
 
 Para as 8 rainhas, o primeiro sucesso ocorreu em 2.782 iterações. A busca completa encontrou 92 soluções válidas e distintas em 756 reinícios, 999.010 iterações e 73,82 segundos nesta execução.
 
-No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição com essa rota, o custo médio foi 1.791,99 sem elitismo e 1.781,12 com dois elites. O melhor custo piloto observado foi 1.762,53, com elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.780,16), registrou zero sucessos sem elitismo e três com elitismo. Esses três ocorreram nas gerações 75, 208 e 346; como não há repetição, a moda de gerações **não é definida nesta amostra**.
+No caixeiro viajante, a rota construtiva inicial custou 1.791,99. Em dez rodadas piloto por condição com essa rota, o custo médio foi 1.791,99 sem elitismo e 1.778,44 com dois elites. O melhor custo piloto observado foi 1.757,66, com elitismo. Uma avaliação separada, com dez novas sementes por condição e limiar de 1% sobre o melhor custo piloto (alvo 1.775,24), registrou zero sucessos sem elitismo e cinco com elitismo. Esses cinco ocorreram nas gerações 21, 63, 106, 127 e 354; como não há repetição, a moda de gerações **não é definida nesta amostra**.
 
-Para separar os efeitos da inicialização e do elitismo, foram feitas 30 novas rodadas por cada uma das quatro combinações. Sem rota inicial, o melhor custo acumulado médio foi 4.449,62 com `Ne=0` e 4.691,22 com `Ne=2`; nenhuma rodada atingiu o limiar operacional. Com a rota inicial, essas médias foram 1.791,99 e 1.779,69, respectivamente, e `Ne=2` atingiu o limiar em 15 de 30 rodadas. O melhor custo da população final sem elitismo e com rota inicial foi, em média, 3.150,34: o algoritmo encontrou a boa rota inicial, mas frequentemente a perdeu da população. Com elitismo, o melhor custo da população final coincidiu com o melhor histórico. Assim, nesta configuração, o efeito da rota inicial foi grande, e o efeito do elitismo dependeu dela. As médias sem semente indicam que duas cópias preservadas não bastaram para compensar a falta de uma solução inicial forte em 500 gerações. A moda de gerações continua não definida quando os sucessos não compartilham a mesma geração; não se alterou a discretização apenas para produzir uma moda.
+Para separar os efeitos da inicialização e do elitismo, foram feitas 30 novas rodadas por cada uma das quatro combinações. Sem rota inicial, o melhor custo acumulado médio foi 4.594,29 com `Ne=0` e 4.608,56 com `Ne=2`; nenhuma rodada atingiu o limiar operacional. Com a rota inicial, essas médias foram 1.791,99 e 1.778,23, respectivamente, e `Ne=2` atingiu o limiar em 14 de 30 rodadas. O melhor custo da população final sem elitismo e com rota inicial foi, em média, 3.240,48: o algoritmo encontrou a boa rota inicial, mas frequentemente a perdeu da população. Com elitismo, o melhor custo da população final coincidiu com o melhor histórico. Assim, nesta configuração, o efeito da rota inicial foi grande, e o efeito do elitismo dependeu dela. As médias sem semente indicam que duas cópias preservadas não bastaram para compensar a falta de uma solução inicial forte em 500 gerações. A moda de gerações continua não definida porque as 14 rodadas bem-sucedidas atingiram o alvo pela primeira vez em gerações distintas; não se alterou a discretização apenas para produzir uma moda.
 
-O limite inferior 1-tree foi 1.247,80. A melhor rota de todos os experimentos custou 1.758,56; a razão entre ela e esse limite é 1,409. Portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 40,9% acima do ótimo.
+O limite inferior 1-tree foi 1.247,80. A melhor rota de todos os experimentos custou 1.745,57; a razão entre ela e esse limite é 1,399. Portanto, os resultados **não certificam** que a rota esteja a 5% ou 1% do ótimo. O limite inferior é conservador e essa razão não afirma que a rota esteja de fato 39,9% acima do ótimo.
 
-Na função de 50 dimensões, as médias do GA foram 254,96, 175,80 e 79,43 para populações 50, 100 e 200; os tempos médios desta execução foram 2,90 s, 5,62 s e 11,27 s, com 75.050, 150.100 e 300.200 avaliações, respectivamente. Todas as dez rodadas de cada população chegaram ao teto de 1.500 gerações, sem acionar a parada por 250 gerações sem melhora. A LRS padrão teve média 476,09 em 0,13 s e usou em média 8.507 avaliações. Com exatamente as mesmas avaliações do GA de população 100 em cada rodada, LRS obteve média 443,43 em 2,49 s. O GA com 200 indivíduos obteve o menor valor médio, 54,8% abaixo do GA de 100, mas utilizou o dobro de avaliações e de tempo aproximadamente. A primeira geração a até 5% do valor final da própria rodada ocorreu, em média, nas gerações 634,0, 273,6 e 619,8 para populações 50, 100 e 200. Essas gerações descrevem aproximação ao resultado observado, não convergência ao ótimo. A curva média de 50 ainda caía entre as gerações 1.400 e 1.500; as curvas médias de 100 e 200 estavam quase estáveis nessa faixa, embora a condição de parada por falta de melhora não tenha disparado. A população 100 é um compromisso possível quando se valorizam tempo e qualidade, mas não é demonstravelmente a melhor escolha para todo orçamento. Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100 e 200 indivíduos ocupam 20, 40 e 80 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
+Na função de 50 dimensões, as médias do GA foram 254,96, 175,80, 79,43, 42,50 e 190,23 para populações de 50, 100, 200, 400 e 800. Os tempos médios desta execução foram 2,71 s, 5,55 s, 11,15 s, 21,90 s e 47,20 s; as avaliações por rodada foram 75.050, 150.100, 300.200, 600.400 e 1.200.800, respectivamente. Todas as dez rodadas de cada população chegaram ao teto de 1.500 gerações, sem acionar a parada por 250 gerações sem melhora. A LRS padrão teve média 476,09 em 0,13 s e usou em média 8.507 avaliações. Com exatamente as mesmas 150.100 avaliações do GA de população 100 em cada rodada, a LRS obteve média 443,43 em 2,30 s.
+
+A população 400 apresentou o menor valor médio entre as cinco, mas custou aproximadamente o dobro da população 200. O ganho médio ao passar de 200 para 400 foi 36,93 unidades, ou 12,30 unidades por 100 mil avaliações extras; o aumento de 100 para 200 havia rendido 64,20 por 100 mil avaliações extras. A população 800 foi **dominada pela de 400 neste limite experimental**: usou o dobro das avaliações, mais que o dobro do tempo e terminou com valor médio maior. Os dez valores da população 800 ficaram entre 150,77 e 258,61, acima dos dez valores da população 400, entre 25,14 e 70,10. Assim, 400 é a melhor escolha observada quando se aceita o orçamento de 600.400 avaliações por rodada; 200 oferece menor custo computacional com resultado menos preciso. A população 100 não é indicada como compromisso geral pelos dados. A curva de 400 ainda melhorava entre as gerações 1.400 e 1.500, e a de 800 também; esse ensaio não prova que 400 seja ótimo para outros limites de gerações ou operadores. A primeira geração a até 5% do resultado final da própria rodada ocorreu, em média, nas gerações 634,0, 273,6, 619,8, 1.439,2 e 1.300,4 para os cinco tamanhos. Essa medida descreve aproximação ao resultado observado, não convergência ao ótimo global.
+
+Como referência analítica mínima de armazenamento dos genótipos `float64`, as populações de 50, 100, 200, 400 e 800 indivíduos ocupam 20, 40, 80, 160 e 320 kB; dois vetores de 50 coordenadas para a LRS ocupam 0,8 kB. Esses números excluem descendentes, históricos, objetos Python e memória temporária do NumPy; não são medições de pico de memória.
 
 **Limitação já demonstrada:** para a função esfera, Hill Climbing parte de `(-100,-100)`. Com deslocamento máximo de 0,1 por coordenada e 1000 iterações, cada coordenada pode avançar no máximo 100 unidades, e isso só ocorreria se todos os passos fossem na direção ideal e tivessem magnitude máxima. Na prática, a amostragem aleatória e a rejeição de movimentos ruins tornam impossível esperar convergência à origem com essa configuração. O resultado deve ser relatado como efeito dos parâmetros obrigatórios.
 
@@ -84,21 +88,25 @@ Para LRS, na tolerância 0,01, o menor σ com ao menos um sucesso foi 0,05 na es
 
 **Figura 5.** Trinta rodadas por combinação da rota inicial com `Ne=0` ou `Ne=2`. As caixas resumem a distribuição dos melhores custos acumulados; a linha tracejada é o alvo operacional, definido sobre o melhor custo piloto observado.
 
-![Valor objetivo e tempo para três tamanhos de população em 50 dimensões](graficos/comparacao_50.png)
+![Valor objetivo e tempo para cinco tamanhos de população em 50 dimensões](graficos/comparacao_50.png)
 
 **Figura 6.** Na função de 50 dimensões, qualidade e tempo médios por tamanho de população. As linhas mostram a LRS padrão e a LRS com o mesmo número de avaliações válidas do GA de população 100 na rodada correspondente.
 
+![Qualidade por orçamento e ganho marginal na função de 50 dimensões](graficos/comparacao_50_eficiencia.png)
+
+**Figura 7.** Qualidade média do GA em função do número de avaliações, com desvio padrão entre dez rodadas, e redução do custo médio por 100 mil avaliações adicionais em cada aumento de população.
+
 ![Curvas de convergência do algoritmo genético em 50 dimensões](graficos/comparacao_50_convergencia.png)
 
-**Figura 7.** Média do melhor valor acumulado em dez rodadas por população ao longo de até 1.500 gerações. Se uma rodada termina antes pelo critério de paciência, seu valor final é mantido na curva para calcular a média.
+**Figura 8.** Média do melhor valor acumulado em dez rodadas por população ao longo de até 1.500 gerações. Se uma rodada termina antes pelo critério de paciência, seu valor final é mantido na curva para calcular a média.
 
 ![Tabuleiro com uma solução válida do problema das oito rainhas](graficos/oito_rainhas.png)
 
-**Figura 8.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
+**Figura 9.** Uma solução produzida pela Têmpera Simulada, com uma rainha em cada coluna e nenhum par em ataque.
 
 ## 4. Conclusões
 
-As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema de maximização das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, a rota inicial construtiva influenciou fortemente a qualidade final. Preservar dois elites melhorou a condição com essa rota e impediu a perda dela na população; sem a rota, o elitismo não melhorou o custo médio nesta amostra. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. Em 50 dimensões, a população 200 alcançou a menor média com o maior orçamento, e as curvas indicam ritmos distintos de melhora entre os três tamanhos. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
+As buscas locais foram sensíveis ao ponto inicial, ao tamanho da perturbação e à quantidade máxima de iterações; a varredura em seis funções identifica os menores parâmetros apenas nas grades e tolerâncias declaradas. A Têmpera Simulada resolveu o problema de maximização das 8 rainhas e reuniu as 92 soluções, com custo mensurado. No drone, a rota inicial construtiva influenciou fortemente a qualidade final. Preservar dois elites melhorou a condição com essa rota e impediu a perda dela na população; sem a rota, o elitismo não melhorou o custo médio nesta amostra. A busca do drone produziu soluções factíveis e comparáveis, mas não provou proximidade do ótimo. Em 50 dimensões, a população 400 obteve a menor média entre cinco tamanhos e dominou a de 800 no orçamento de 1.500 gerações; a de 200 oferece uma opção de menor custo com menor qualidade. A curva de 400 ainda melhorava ao final, de modo que a escolha depende do orçamento e do critério de parada. A tolerância e o domínio de 50 dimensões são escolhas experimentais explicitadas, pois não são fixados para essa instância pelo material fornecido.
 
 ## Referências
 
@@ -293,8 +301,8 @@ Foram selecionados 35 pontos por região do CSV, mais a origem. O custo represen
 
 | elitismo | custo_medio | melhor_custo | geracoes_medias | tempo_medio |
 | --- | --- | --- | --- | --- |
-| 0.0000 | 1791.9919 | 1791.9919 | 500.0000 | 13.6405 |
-| 2.0000 | 1781.1151 | 1762.5340 | 500.0000 | 6.3631 |
+| 0.0000 | 1791.9919 | 1791.9919 | 500.0000 | 3.3368 |
+| 2.0000 | 1778.4364 | 1757.6643 | 500.0000 | 3.3521 |
 
 ### Efeito da rota inicial e do elitismo
 
@@ -302,10 +310,10 @@ Foram selecionados 35 pontos por região do CSV, mais a origem. O custo represen
 
 | usar_semente | elitismo | rodadas | custo_medio | melhor_custo | custo_final_populacao_medio | sucessos | mediana_geracoes | moda_geracoes | tempo_medio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| False | 0.0000 | 30.0000 | 4449.6175 | 3931.1495 | 4450.9497 | 0.0000 | não definida | não definida | 3.8312 |
-| False | 2.0000 | 30.0000 | 4691.2206 | 4161.3424 | 4691.2206 | 0.0000 | não definida | não definida | 3.8783 |
-| True | 0.0000 | 30.0000 | 1791.9919 | 1791.9919 | 3150.3365 | 0.0000 | não definida | não definida | 4.0471 |
-| True | 2.0000 | 30.0000 | 1779.6930 | 1758.5597 | 1779.6930 | 15.0000 | 193.0000 | não definida | 3.8819 |
+| False | 0.0000 | 30.0000 | 4594.2904 | 4034.0831 | 4598.9668 | 0.0000 | não definida | não definida | 3.1352 |
+| False | 2.0000 | 30.0000 | 4608.5636 | 3973.4051 | 4608.5636 | 0.0000 | não definida | não definida | 3.1015 |
+| True | 0.0000 | 30.0000 | 1791.9919 | 1791.9919 | 3240.4818 | 0.0000 | não definida | não definida | 3.1722 |
+| True | 2.0000 | 30.0000 | 1778.2266 | 1745.5672 | 1778.2266 | 14.0000 | 189.0000 | não definida | 3.0814 |
 
 ### Limite inferior independente
 
@@ -313,7 +321,7 @@ A 1-tree fornece limite inferior, sem provar que a melhor rota é ótima. O camp
 
 | limite_inferior | melhor_rota | diferenca_relativa_maxima | alvo_certificado | melhor_atinge |
 | --- | --- | --- | --- | --- |
-| 1247.7972 | 1758.5597 | 0.4093 | 1260.2752 | False |
+| 1247.7972 | 1745.5672 | 0.3989 | 1260.2752 | False |
 
 ### Limiar operacional sobre o melhor conhecido
 
@@ -321,15 +329,28 @@ Referência = melhor custo das rodadas piloto; alvo = referência × 1,01. As ro
 
 | elitismo | referencia | erro_relativo | alvo | sucessos | rodadas | moda_geracoes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.0000 | 1762.5340 | 0.0100 | 1780.1593 | 0.0000 | 10.0000 | não definida |
-| 2.0000 | 1762.5340 | 0.0100 | 1780.1593 | 3.0000 | 10.0000 | não definida |
+| 0.0000 | 1757.6643 | 0.0100 | 1775.2409 | 0.0000 | 10.0000 | não definida |
+| 2.0000 | 1757.6643 | 0.0100 | 1775.2409 | 5.0000 | 10.0000 | não definida |
 
 ## Comparação em 50 dimensões
 
 | metodo | populacao | valor_medio | melhor_valor | avaliacoes_medias | tempo_medio | geracao_5pct_media |
 | --- | --- | --- | --- | --- | --- | --- |
-| ga_50 | 50.0000 | 254.9613 | 181.1447 | 75050.0000 | 2.9023 | 634.0000 |
-| ga_50 | 100.0000 | 175.8013 | 109.7702 | 150100.0000 | 5.6173 | 273.6000 |
-| ga_50 | 200.0000 | 79.4316 | 47.0454 | 300200.0000 | 11.2744 | 619.8000 |
-| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1311 | não definida |
-| lrs_50_mesmo_orcamento | 1.0000 | 443.4334 | 360.5510 | 150100.0000 | 2.4879 | não definida |
+| ga_50 | 50.0000 | 254.9613 | 181.1447 | 75050.0000 | 2.7111 | 634.0000 |
+| ga_50 | 100.0000 | 175.8013 | 109.7702 | 150100.0000 | 5.5539 | 273.6000 |
+| ga_50 | 200.0000 | 79.4316 | 47.0454 | 300200.0000 | 11.1458 | 619.8000 |
+| ga_50 | 400.0000 | 42.5026 | 25.1412 | 600400.0000 | 21.8973 | 1439.2000 |
+| ga_50 | 800.0000 | 190.2268 | 150.7695 | 1200800.0000 | 47.2020 | 1300.4000 |
+| lrs_50 | 1.0000 | 476.0945 | 398.6624 | 8506.8000 | 0.1276 | não definida |
+| lrs_50_mesmo_orcamento | 1.0000 | 443.4334 | 360.5510 | 150100.0000 | 2.2984 | não definida |
+
+### Ganho por ampliação da população
+
+Valores positivos indicam redução do custo médio; `reducao_relativa` é uma fração (0,31 = 31%). A coluna por 100 mil avaliações permite comparar o ganho marginal entre incrementos de tamanhos diferentes.
+
+| de_populacao | para_populacao | reducao_valor | reducao_relativa | avaliacoes_extras | ganho_por_100mil_avaliacoes | segundos_extras |
+| --- | --- | --- | --- | --- | --- | --- |
+| 50.0000 | 100.0000 | 79.1600 | 0.3105 | 75050.0000 | 105.4763 | 2.8427 |
+| 100.0000 | 200.0000 | 96.3697 | 0.5482 | 150100.0000 | 64.2037 | 5.5920 |
+| 200.0000 | 400.0000 | 36.9290 | 0.4649 | 300200.0000 | 12.3015 | 10.7514 |
+| 400.0000 | 800.0000 | -147.7242 | -3.4757 | 600400.0000 | -24.6043 | 25.3047 |
