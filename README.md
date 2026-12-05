@@ -29,28 +29,64 @@ graficos/caixeiro_trajeto_3d.png  melhor circuito do drone em 3D e projeção XY
 
 Abra `RELATORIO.pdf` para ler ou enviar o relatório com os gráficos incorporados. O PDF funciona mesmo sem extrair o ZIP. Para editar `RELATORIO.md`, extraia o ZIP inteiro, abra a pasta do projeto no VS Code e use **Ctrl+Shift+V** para visualizar a prévia Markdown. As imagens do Markdown usam caminhos relativos à pasta `graficos/`; ao abrir somente o `.md` de dentro do ZIP, elas podem não aparecer. Se os acentos forem exibidos incorretamente, use **Reopen with Encoding → UTF-8** no VS Code.
 
-## Instalação e execução
+## Guia de execução (Windows PowerShell)
+
+Os resultados já estão incluídos em `resultados/`, os gráficos em `graficos/` e o relatório em `RELATORIO.pdf`. Para apenas consultar o trabalho, não é preciso executar os experimentos. Para executar o código, use o terminal **na raiz do projeto**, onde está `requirements.txt`. É necessário ter Python 3.13 e `uv` disponíveis.
+
+### 1. Obter o projeto e instalar as dependências
 
 ```powershell
+git clone https://github.com/netoeugenio/ia-metaheuristica.git
+cd ia-metaheuristica
 uv venv --python 3.13 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
-.venv\Scripts\python -m src.experimentos continuos --rodadas 100
-.venv\Scripts\python -m src.experimentos rainhas --rainhas-92
-.venv\Scripts\python -m src.experimentos caixeiro --rodadas 10
-.venv\Scripts\python -m src.experimentos caixeiro_fatorial --rodadas 30
-.venv\Scripts\python -m src.aceitabilidade
-.venv\Scripts\python -m src.limite_caixeiro
-.venv\Scripts\python -m src.experimentos comparacao --rodadas 10
-.venv\Scripts\python -m src.sensibilidade
-.venv\Scripts\python -m src.relatorio
-.venv\Scripts\python -m src.consolidar
-.venv\Scripts\python -m src.graficos
-.venv\Scripts\python -m unittest discover -s tests
 ```
 
-Para corrigir apenas os resumos a partir dos CSVs brutos existentes, execute `.venv\Scripts\python -m src.resumos` e depois `.venv\Scripts\python -m src.consolidar`. As modas usam valores arredondados a duas casas nas funções contínuas; empates são listados em ordem crescente, separados por `; `. Sem repetição, a célula do CSV fica vazia. `n_modas` e `freq_moda` registram a quantidade de modas e sua frequência máxima.
+Se você baixou o ZIP, extraia-o e abra o terminal na pasta extraída em vez de usar `git clone`. Para conferir a instalação, execute:
 
-O gerador do PDF foi **recriado** a partir do script local usado na preparação anterior e incluído em `scripts/` para tornar a geração reproduzível. Com ReportLab instalado separadamente (`python -m pip install reportlab`), execute `python scripts/gerar_relatorio_pdf.py .`; ele produz `RELATORIO.pdf`.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+```
+
+### 2. Fazer uma execução curta sem substituir os resultados incluídos
+
+Este exemplo faz duas rodadas por combinação de função e método. Os CSVs são gravados em uma pasta temporária, fora do repositório:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.experimentos continuos --rodadas 2 --saida "$env:TEMP\ia-metaheuristica-demo"
+```
+
+Ao terminar, consulte `continuos_rodadas.csv` e `continuos_resumo.csv` nessa pasta temporária. Para ver as opções do programa, execute `.\.venv\Scripts\python.exe -m src.experimentos --help`.
+
+### 3. Reproduzir os experimentos completos
+
+Execute os comandos abaixo **nessa ordem** na raiz do projeto. Eles podem demorar e regravam os CSVs de `resultados/`. O experimento fatorial e a aceitabilidade usam os resultados do piloto do caixeiro; o limite inferior usa os pontos selecionados nessa etapa.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.experimentos continuos --rodadas 100
+.\.venv\Scripts\python.exe -m src.experimentos rainhas --rainhas-92
+.\.venv\Scripts\python.exe -m src.experimentos caixeiro --rodadas 10
+.\.venv\Scripts\python.exe -m src.experimentos caixeiro_fatorial --rodadas 30
+.\.venv\Scripts\python.exe -m src.aceitabilidade
+.\.venv\Scripts\python.exe -m src.limite_caixeiro
+.\.venv\Scripts\python.exe -m src.experimentos comparacao --rodadas 10
+.\.venv\Scripts\python.exe -m src.sensibilidade
+.\.venv\Scripts\python.exe -m src.consolidar
+.\.venv\Scripts\python.exe -m src.graficos
+```
+
+Os dados e resumos ficam em `resultados/`, as figuras em `graficos/` e as tabelas consolidadas no apêndice de `RELATORIO.md`. Para **regenerar somente os resumos** a partir dos CSVs brutos existentes, sem rodar os algoritmos, execute `.\.venv\Scripts\python.exe -m src.resumos` e depois `.\.venv\Scripts\python.exe -m src.consolidar`. As modas usam valores arredondados a duas casas nas funções contínuas; empates são listados em ordem crescente, separados por `; `. Sem repetição, a célula do CSV fica vazia. `n_modas` e `freq_moda` registram a quantidade de modas e sua frequência máxima.
+
+### 4. Gerar novamente o PDF do relatório (opcional)
+
+O gerador do PDF foi **recriado** a partir do script local usado na preparação anterior. Ele usa ReportLab somente para formatação. Instale essa dependência e execute o script na raiz do projeto **depois** de atualizar as tabelas e os gráficos:
+
+```powershell
+uv pip install --python .venv\Scripts\python.exe reportlab
+.\.venv\Scripts\python.exe scripts\gerar_relatorio_pdf.py .
+```
+
+O script grava `RELATORIO.pdf` na raiz do projeto e substitui esse arquivo se ele já existir.
 
 `--semente` altera a semente inicial (padrão 87897), `--saida` escolhe a pasta de saída e `--csv` escolhe o arquivo de cidades. `--alvo-caixeiro` habilita parada por custo aceitável **somente quando esse custo tiver sido definido**. A execução completa das 92 soluções pode demorar. A função impõe limite de rodadas para evitar laço infinito e registra quantas soluções foram obtidas.
 
