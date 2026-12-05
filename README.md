@@ -13,10 +13,13 @@ src/caixeiro.py              GA de permutações para o drone
 src/comparacao.py            GA real com SBX e mutação gaussiana
 src/experimentos.py          execução e exportação dos resultados
 src/sensibilidade.py         varredura de ε e σ nas seis funções
+src/estatistica.py           cálculo determinístico das modas
+src/resumos.py              regeneração dos resumos sem refazer experimentos
 src/graficos.py              figuras geradas dos CSVs
 src/relatorio.py             tabelas do apêndice
 RELATORIO.md                 relatório com métodos, resultados e conclusões
 RELATORIO.pdf                versão pronta para leitura, com gráficos incorporados
+scripts/gerar_relatorio_pdf.py  gerador reproduzido do PDF para revisão
 resultados/                 tabelas e dados experimentais versionados
 graficos/                   figuras geradas a partir dos resultados
 graficos/caixeiro_trajeto_3d.png  melhor circuito do drone em 3D e projeção XY
@@ -44,6 +47,10 @@ uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 .venv\Scripts\python -m src.graficos
 .venv\Scripts\python -m unittest discover -s tests
 ```
+
+Para corrigir apenas os resumos a partir dos CSVs brutos existentes, execute `.venv\Scripts\python -m src.resumos` e depois `.venv\Scripts\python -m src.consolidar`. As modas usam valores arredondados a duas casas nas funções contínuas; empates são listados em ordem crescente, separados por `; `. Sem repetição, a célula do CSV fica vazia. `n_modas` e `freq_moda` registram a quantidade de modas e sua frequência máxima.
+
+O gerador do PDF foi **recriado** a partir do script local usado na preparação anterior e incluído em `scripts/` para tornar a geração reproduzível. Com ReportLab instalado separadamente (`python -m pip install reportlab`), execute `python scripts/gerar_relatorio_pdf.py .`; ele produz `RELATORIO_novo.pdf` para comparação e não substitui `RELATORIO.pdf`.
 
 `--semente` altera a semente inicial (padrão 87897), `--saida` escolhe a pasta de saída e `--csv` escolhe o arquivo de cidades. `--alvo-caixeiro` habilita parada por custo aceitável **somente quando esse custo tiver sido definido**. A execução completa das 92 soluções pode demorar. A função impõe limite de rodadas para evitar laço infinito e registra quantas soluções foram obtidas.
 

@@ -2,6 +2,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from .caixeiro import carregar_pontos, distancia, genetico
+from .estatistica import representar_moda
 
 
 def resumir(df: pd.DataFrame) -> pd.DataFrame:
@@ -11,13 +12,11 @@ def resumir(df: pd.DataFrame) -> pd.DataFrame:
     resumo = []
     for elitismo, grupo in df.groupby('elitismo'):
         atingidos = grupo.loc[grupo.atingiu, 'geracoes']
-        contagens = atingidos.value_counts()
-        moda = (int(contagens.index[0]) if len(contagens) and contagens.iloc[0] > 1
-                else np.nan)
+        moda, n_modas, freq_moda = representar_moda(atingidos)
         resumo.append(dict(elitismo=elitismo, referencia=referencia,
                            erro_relativo=erro_relativo, alvo=alvo,
                            sucessos=len(atingidos), rodadas=len(grupo),
-                           moda_geracoes=moda))
+                           moda_geracoes=moda, n_modas=n_modas, freq_moda=freq_moda))
     return pd.DataFrame(resumo)
 
 

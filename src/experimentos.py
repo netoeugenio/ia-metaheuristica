@@ -9,12 +9,11 @@ from .continuo import buscar
 from .rainhas import tempera, descobrir_92
 from .caixeiro import carregar_pontos, distancia, genetico, rota_vizinho_mais_proximo, custo
 from .comparacao import genetico_real
+from .estatistica import representar_moda
 
 
 def moda_aproximada(valores, casas=2):
-    serie = pd.Series(valores).round(casas)
-    contagens = serie.value_counts()
-    return float(contagens.index[0]) if contagens.iloc[0] > 1 else float('nan')
+    return representar_moda(valores, casas)[0]
 
 
 def executar_continuos(saida: Path, rodadas: int, semente: int):
@@ -31,6 +30,11 @@ def executar_continuos(saida: Path, rodadas: int, semente: int):
                                   segundos=perf_counter()-inicio))
     df = pd.DataFrame(linhas)
     df.to_csv(saida/'continuos_rodadas.csv', index=False)
+    resumir_continuos(saida)
+
+
+def resumir_continuos(saida: Path):
+    df = pd.read_csv(saida/'continuos_rodadas.csv')
     resumo = df.groupby(['problema','metodo']).agg(media=('valor','mean'),
              desvio=('valor','std'), melhor=('valor','min'),
              iteracoes_medias=('iteracoes','mean'), tempo_total=('segundos','sum')).reset_index()
@@ -38,8 +42,9 @@ def executar_continuos(saida: Path, rodadas: int, semente: int):
         idx = resumo.problema == p.nome
         resumo.loc[idx, 'melhor'] = df[df.problema == p.nome].groupby('metodo').valor.agg(
             'min' if p.sentido == 'min' else 'max').reindex(resumo.loc[idx,'metodo']).to_numpy()
-    resumo['moda_arredondada_2_casas'] = [moda_aproximada(df[(df.problema == a)&(df.metodo == b)].valor)
-                                        for a,b in zip(resumo.problema,resumo.metodo)]
+    modas = [representar_moda(df[(df.problema == a)&(df.metodo == b)].valor, 2)
+             for a,b in zip(resumo.problema,resumo.metodo)]
+    resumo[['moda_arredondada_2_casas','n_modas','freq_moda']] = pd.DataFrame(modas, index=resumo.index)
     resumo.to_csv(saida/'continuos_resumo.csv', index=False)
 
 
@@ -103,18 +108,24 @@ def executar_caixeiro_fatorial(saida, csv, semente, rodadas=30):
                     print(f'Drone: semente={usar_semente}, elitismo={elitismo}, '
                           f'rodadas={rodada+1}/{rodadas}', flush=True)
     df = pd.DataFrame(linhas)
+    resumir_caixeiro_fatorial(saida, df)
+
+
+def resumir_caixeiro_fatorial(saida: Path, df=None):
+    if df is None:
+        df = pd.read_csv(saida/'caixeiro_fatorial_rodadas.csv')
     resumos = []
     for (usar_semente, elitismo), grupo in df.groupby(['usar_semente','elitismo']):
         geracoes = grupo.loc[grupo.atingiu, 'geracao_atingimento']
-        frequencias = geracoes.value_counts()
-        moda = int(frequencias.index[0]) if len(frequencias) and frequencias.iloc[0] > 1 else np.nan
+        moda, n_modas, freq_moda = representar_moda(geracoes)
         resumos.append(dict(usar_semente=usar_semente, elitismo=elitismo,
                             rodadas=len(grupo), custo_medio=grupo.custo.mean(),
                             melhor_custo=grupo.custo.min(),
                             custo_final_populacao_medio=grupo.custo_final_populacao.mean(),
                             sucessos=int(grupo.atingiu.sum()),
                             mediana_geracoes=geracoes.median() if len(geracoes) else np.nan,
-                            moda_geracoes=moda, tempo_medio=grupo.segundos.mean()))
+                            moda_geracoes=moda, n_modas=n_modas,
+                            freq_moda=freq_moda, tempo_medio=grupo.segundos.mean()))
     pd.DataFrame(resumos).to_csv(saida/'caixeiro_fatorial_resumo.csv', index=False)
 
 

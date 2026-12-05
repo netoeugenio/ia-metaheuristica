@@ -6,6 +6,18 @@ def tabela(df, colunas):
     x = df[colunas].copy()
     for c in x.select_dtypes('number'):
         x[c] = x[c].map(lambda v: f'{v:.4f}' if pd.notna(v) else 'não definida')
+    for c in x.select_dtypes(exclude='number'):
+        if c.startswith('moda_'):
+            def mostrar(v, indice):
+                if pd.isna(v) or v == 'não definida':
+                    return 'não definida'
+                partes = str(v).split('; ')
+                if len(partes) > 8:
+                    return f'{len(partes)} valores empatados (f = {int(df.loc[indice, "freq_moda"])})'
+                return '; '.join(f'{float(p):.4f}' for p in partes)
+            x[c] = pd.Series((mostrar(v, i) for i, v in x[c].items()), index=x.index)
+        else:
+            x[c] = x[c].fillna('não definida')
     linhas = ['| ' + ' | '.join(map(str, x.columns)) + ' |',
               '| ' + ' | '.join('---' for _ in x.columns) + ' |']
     linhas += ['| ' + ' | '.join(map(str, row)) + ' |' for row in x.itertuples(index=False, name=None)]
@@ -18,9 +30,16 @@ def gerar(pasta=Path('resultados')):
     arquivo = pasta/'continuos_resumo.csv'
     if arquivo.exists():
         df = pd.read_csv(arquivo)
+        notas_modas = []
+        for linha in df.itertuples():
+            if pd.notna(linha.moda_arredondada_2_casas) and int(linha.n_modas) > 8:
+                lista = '; '.join(f'{float(v):.4f}' for v in
+                                  str(linha.moda_arredondada_2_casas).split('; '))
+                notas_modas.append(f'{linha.problema} / {linha.metodo}: {linha.n_modas} valores empatados (f = {linha.freq_moda}): {lista}.')
         secoes += ['## Otimização contínua', '',
                    'Cem rodadas independentes por função e método. A moda foi calculada após arredondar a função objetivo a duas casas decimais.', '',
-                   tabela(df, ['problema','metodo','media','desvio','melhor','moda_arredondada_2_casas','iteracoes_medias']), '']
+                   tabela(df, ['problema','metodo','media','desvio','melhor','moda_arredondada_2_casas','iteracoes_medias']), '',
+                   *notas_modas, '']
     arquivo = pasta/'rainhas_primeira.csv'
     sens = pasta/'sensibilidade_resumo.csv'
     if sens.exists():
