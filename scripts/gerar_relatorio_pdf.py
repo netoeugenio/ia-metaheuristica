@@ -20,7 +20,7 @@ from reportlab.platypus import (
 
 ROOT = Path(sys.argv[1]).resolve()
 SOURCE = ROOT / "RELATORIO.md"
-DEST = ROOT / "RELATORIO_novo.pdf"
+DEST = ROOT / "RELATORIO.pdf"
 FONT_DIR = Path("C:/Windows/Fonts")
 pdfmetrics.registerFont(TTFont("Arial", str(FONT_DIR / "arial.ttf")))
 pdfmetrics.registerFont(TTFont("Arial-Bold", str(FONT_DIR / "arialbd.ttf")))
